@@ -59,7 +59,8 @@
     arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
     arrowUp: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
     table: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
-    chart: '<path d="M3 3v18h18"/><path d="M8 17V11M13 17V7M18 17v-4"/>'
+    chart: '<path d="M3 3v18h18"/><path d="M8 17V11M13 17V7M18 17v-4"/>',
+    trash: '<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>'
   };
   const icon = (name, cls = '') => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
   const hydrateIcons = (root = document) => $$('i[data-icon]', root).forEach(el => { el.outerHTML = icon(el.dataset.icon, el.className); });
@@ -575,8 +576,11 @@
       kpi('violet', 'package', fmtN(new Set(rows.map(m => String(m.partName).toLowerCase())).size), 'Different parts', f.month ? fmtMonth(f.month) : 'all months'),
       kpi('orange', 'truck', fmtN(new Set(outs.map(m => m.vehicleNo).filter(Boolean)).size), 'Vehicles given parts', f.month ? fmtMonth(f.month) : 'all months')
     ].join('');
-    $('#mSum').innerHTML = `<span><b>${fmtN(rows.length)}</b> entries</span><span><b>${fmtN(ins.length)}</b> stock in</span><span><b>${fmtN(outs.length)}</b> stock out</span>`;
-    table($('#mTable'), MOVE_COLS, rows, f, { rowCls: r => r.txn === 'STOCK OUT' ? 'out' : 'in', moreEl: $('#mMore'), rerender: renderMoves, empty: 'No part entries match these filters.' });
+    $('#mSum').innerHTML = `<span><b>${fmtN(rows.length)}</b> entries</span><span><b>${fmtN(ins.length)}</b> stock in</span><span><b>${fmtN(outs.length)}</b> stock out</span><span class="muted">Tap an entry to delete it</span>`;
+    table($('#mTable'), MOVE_COLS, rows, f, {
+      rowCls: r => r.txn === 'STOCK OUT' ? 'out' : 'in', rowKey: r => r.id || ('#' + r._i), onRow: openMoveDelete,
+      moreEl: $('#mMore'), rerender: renderMoves, empty: 'No part entries match these filters.'
+    });
   }
   onSearch($('#mSearch'), st.moves, renderMoves);
   $('#mMonth').addEventListener('change', e => { st.moves.month = e.target.value; st.moves.limit = 150; renderMoves(); });
@@ -739,8 +743,70 @@
     const canEdit = !!j.id;
     $$('input, select, textarea, button[type="submit"]', jForm).forEach(el => { el.disabled = !canEdit; });
     $('#quickDone').hidden = !canEdit || j.status === 'Completed';
+    $('#jobDelete').hidden = !canEdit;
     openModal($('#jobModal'));
   }
+  $('#jobDelete').addEventListener('click', () => {
+    const j = st.editing; if (!j || !j.id) return;
+    closeModals();
+    openDelete({
+      type: 'service', id: j.id, title: 'Delete this job card?',
+      sub: `Job Card${j.jobNo ? ' #' + j.jobNo : ''} · ${j.id}`,
+      info: [['Vehicle No', plate(j.vehicleNo)], ['Job Open Date', esc(fmtDate(j.openDate))], ['Job Status', esc(j.status)],
+        ['Location', esc(j.location)], ['Actual Issue', esc(j.issue)], ['Driver', esc(j.driver)]]
+    });
+  });
+
+  /* =========================================================
+     Delete an entry (service job card or parts in/out) —
+     the admin password is typed again for every delete
+     ========================================================= */
+  const delForm = $('#delForm');
+  const delErr = msg => { const el = $('#delErr'); el.textContent = msg || ''; el.hidden = !msg; };
+  function openMoveDelete(key) {
+    const m = D().moves.find(x => x.id === key) || D().moves.find(x => '#' + x._i === key);
+    if (!m) return;
+    if (!m.id) { toast('This row has no Entry ID — delete it in the Google Sheet.', true); return; }
+    const out = m.txn === 'STOCK OUT';
+    openDelete({
+      type: 'inventory', id: m.id, title: 'Delete this part entry?',
+      sub: `${out ? 'Stock Out' : 'Stock In'} · ${m.id}`,
+      info: [['Part', `<b>${esc(m.partName)}</b>`], ['Quantity', `${out ? '−' : '+'}${qtyFmt(m.qty)} ${esc(m.unit || '')}`],
+        ['Date', esc(fmtDate(m.date))], out ? ['Vehicle No', plate(m.vehicleNo)] : ['Supplier', esc(m.supplier)],
+        ['Amount', m.amount ? inr(m.amount) : ''], ['Remark', esc(m.remarks)]]
+    });
+  }
+  function openDelete(o) {
+    st.deleting = o;
+    $('#delTitle').textContent = o.title;
+    $('#delSub').textContent = o.sub;
+    $('#delInfo').innerHTML = o.info.filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+    delForm.reset(); delErr('');
+    openModal($('#delModal'));
+    setTimeout(() => $('#delPass').focus(), 80);
+  }
+  delForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const o = st.deleting; if (!o) return;
+    const pw = $('#delPass').value;
+    if (!pw) { delErr('Type the admin password to delete.'); $('#delPass').focus(); return; }
+    delErr('');
+    const btns = $$('button', delForm); btns.forEach(b => { b.disabled = true; });
+    try {
+      await api.call('adminDelete', { data: { type: o.type, id: o.id, clientId: uid() } }, { key: pw });
+      const d = D();
+      if (o.type === 'service') d.jobs = d.jobs.filter(j => j.id !== o.id);
+      else d.moves = d.moves.filter(m => m.id !== o.id);
+      st.deleting = null;
+      closeModals();
+      toast((o.type === 'service' ? 'Job card ' : 'Part entry ') + o.id + ' deleted');
+      buildFilters(); renderPage(st.page); updateChrome();
+      refresh(true);                       // fresh stock balance & numbers from the sheet
+    } catch (err) {
+      delErr(err.message);                 // a wrong password here does not log you out
+      $('#delPass').select();
+    } finally { btns.forEach(b => { b.disabled = false; }); }
+  });
   jForm.elements.status.addEventListener('change', e => {
     if (e.target.value === 'Completed' && !jForm.elements.closeDate.value) jForm.elements.closeDate.value = localToday();
     if (e.target.value === 'Progress') jForm.elements.closeDate.value = '';

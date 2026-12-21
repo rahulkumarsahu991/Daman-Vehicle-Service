@@ -427,3 +427,37 @@ body[data-page="parts"] #pg-parts, body[data-page="stock"] #pg-stock, body[data-
 }
 @media (display-mode: standalone) { #installAdmin { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- delete an entry (password asked again) ---------- */
+.btn-danger { color: #fff; background: linear-gradient(135deg, #f87171, #dc2626 55%, #b91c1c); box-shadow: 0 12px 22px -12px #dc2626; }
+.btn-danger:hover { filter: brightness(1.06); }
+.btn-danger-ghost { color: #b91c1c; background: #fff; border: 1.5px solid #f3c4c4; }
+.btn-danger-ghost:hover { background: #fdecec; border-color: #ef9a9a; }
+.sheet-acts .acts-gap { flex: 1; }
+.del-sheet { max-width: 460px; }
+.del-ic { width: 58px; height: 58px; margin: 2px 0 10px; border-radius: 18px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #f87171, #dc2626); box-shadow: 0 0 0 8px #fdecec, 0 14px 26px -12px #dc2626; }
+.del-ic svg.i { width: 28px; height: 28px; }
+#delInfo { display: grid; grid-template-columns: minmax(100px, 34%) 1fr; margin: 4px 0 14px; }
+#delInfo dt, #delInfo dd { padding: 7px 0; border-bottom: 1px solid var(--line); }
+#delInfo dt { color: var(--muted); font-size: 12.8px; padding-right: 10px; }
+#delInfo dd { margin: 0; font-size: 13.5px; font-weight: 500; word-break: break-word; }
+.del-warn { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: #fff7e6; color: #8a5a00; font-size: 13px; line-height: 1.45; }
+.del-warn svg.i { width: 18px; height: 18px; margin-top: 1px; color: #e09a00; }
+@media (max-width: 560px) {
+  .sheet-acts .acts-gap { display: none; }
+  .sheet-acts #jobDelete { order: 3; width: 100%; }
+}
+
+/* ---------- glass touch ---------- */
+.panel, .vcard, .lcard { background: rgba(255, 255, 255, .78); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border: 1px solid rgba(255, 255, 255, .7); }
+.login-card { background: rgba(255, 255, 255, .86); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); border: 1px solid rgba(255, 255, 255, .6); }
+.main {
+  background:
+    radial-gradient(ellipse 50% 40% at 0% 0%, rgba(139, 92, 246, .16), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 100% 10%, rgba(249, 115, 22, .12), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 60% 100%, rgba(37, 99, 235, .12), transparent 70%),
+    linear-gradient(180deg, #eef0fb, #e9eef6);
+  background-attachment: fixed;
+}
+.topbar { background: rgba(255, 255, 255, .7); border-bottom: 1px solid rgba(255, 255, 255, .8); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5); }
+.vcard { border-top: 4px solid var(--c, #cbd3e1); }

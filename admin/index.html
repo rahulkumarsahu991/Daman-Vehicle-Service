@@ -288,8 +288,33 @@
         </div>
         <p class="form-err" id="jobErr" hidden></p>
         <div class="sheet-acts">
+          <button type="button" class="btn btn-danger-ghost" id="jobDelete"><i data-icon="trash"></i><span>Delete Entry</span></button>
+          <span class="acts-gap"></span>
           <button type="button" class="btn btn-done" id="quickDone"><i data-icon="check"></i><span>Mark Completed Today</span></button>
           <button type="submit" class="btn btn-main"><i data-icon="save"></i><span>Save Changes</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== DELETE AN ENTRY (password asked again) ===================== -->
+  <div class="modal" id="delModal" role="dialog" aria-modal="true" aria-labelledby="delTitle" hidden>
+    <div class="sheet del-sheet">
+      <button class="x" type="button" data-close aria-label="Close"><i data-icon="x"></i></button>
+      <div class="del-ic"><i data-icon="trash"></i></div>
+      <h2 id="delTitle">Delete this entry?</h2>
+      <p class="sub" id="delSub"></p>
+      <dl class="detail" id="delInfo"></dl>
+      <form id="delForm" novalidate autocomplete="off">
+        <p class="del-warn"><i data-icon="alert"></i><span>The row is removed from the Google Sheet. A copy is kept in its <b>Deleted Entries</b> tab.</span></p>
+        <div class="field">
+          <label class="lbl" for="delPass">Admin password <small>(type it again to delete)</small></label>
+          <input class="inp" id="delPass" name="password" type="password" autocomplete="current-password" placeholder="Admin password" required>
+        </div>
+        <p class="form-err" id="delErr" hidden></p>
+        <div class="sheet-acts">
+          <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+          <button type="submit" class="btn btn-danger"><i data-icon="trash"></i><span>Delete</span></button>
         </div>
       </form>
     </div>

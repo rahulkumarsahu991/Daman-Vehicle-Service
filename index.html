@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-view="service">
@@ -50,20 +50,21 @@
           <span class="ch-ic"><i data-icon="wrench"></i></span>
           <div>
             <h1>Daman Vehicle Service Form</h1>
-            <p>सर्विस जॉब कार्ड · <span class="req">*</span> fields are required</p>
+            <p>सर्विस जॉब कार्ड · All fields are required <span class="hi">(सभी जानकारी ज़रूरी है)</span></p>
           </div>
         </div>
 
         <!-- 1 · JOB -->
-        <div class="sec"><span>1</span>Job Details</div>
+        <div class="sec"><span>1</span>Job Details <em class="hi">(जॉब विवरण)</em></div>
         <div class="grid">
           <div class="field">
-            <label class="lbl" for="sJobNo">Job Card Serial No</label>
+            <label class="lbl" for="sJobNo">Job Card Serial No <span class="hi">(जॉब कार्ड नंबर)</span> <span class="req">*</span></label>
             <input class="inp" id="sJobNo" name="jobNo" placeholder="e.g. 1025" maxlength="30">
             <p class="note info" id="jobNoNote" hidden></p>
+            <p class="err">Enter the Job Card Serial No</p>
           </div>
           <div class="field">
-            <label class="lbl" for="sOpen">Job Open Date <span class="req">*</span></label>
+            <label class="lbl" for="sOpen">Job Open Date <span class="hi">(जॉब खुलने की तारीख)</span> <span class="req">*</span></label>
             <input class="inp" id="sOpen" name="openDate" type="date">
             <span class="quick" data-quick-date="sOpen">
               <button type="button" data-day="0">Today</button>
@@ -74,10 +75,10 @@
         </div>
 
         <!-- 2 · VEHICLE -->
-        <div class="sec"><span>2</span>Vehicle</div>
+        <div class="sec"><span>2</span>Vehicle <em class="hi">(गाड़ी)</em></div>
         <div class="grid">
           <div class="field">
-            <label class="lbl" for="sVehicle">Vehicle No <span class="req">*</span></label>
+            <label class="lbl" for="sVehicle">Vehicle No <span class="hi">(गाड़ी नंबर)</span> <span class="req">*</span></label>
             <div class="vsel" id="vehicleBox">
               <span class="vsel-ic"><i data-icon="truck"></i></span>
               <input class="inp" id="sVehicle" name="vehicleNo" placeholder="Search, e.g. 4411" autocomplete="off" autocapitalize="characters" spellcheck="false"
@@ -89,49 +90,52 @@
             <p class="err" id="vehicleErr">Choose a vehicle from the list</p>
           </div>
           <div class="field">
-            <label class="lbl" for="sDriver">Driver Name</label>
+            <label class="lbl" for="sDriver">Driver Name <span class="hi">(ड्राइवर का नाम)</span> <span class="req">*</span></label>
             <input class="inp" id="sDriver" name="driver" list="dlDrivers" placeholder="Driver's name">
+            <p class="err">Enter the driver name</p>
           </div>
           <div class="field">
-            <span class="lbl" id="lblLoading">Loading Status <span class="req">*</span></span>
+            <span class="lbl" id="lblLoading">Loading Status <span class="hi">(लोडिंग स्थिति)</span> <span class="req">*</span></span>
             <div class="tiles" role="radiogroup" aria-labelledby="lblLoading">
-              <label class="tile"><input type="radio" name="loading" value="Loaded"><span><i data-icon="boxFull"></i><b>Loaded</b></span></label>
-              <label class="tile"><input type="radio" name="loading" value="Empty"><span><i data-icon="boxEmpty"></i><b>Empty</b></span></label>
+              <label class="tile"><input type="radio" name="loading" value="Loaded"><span><i data-icon="boxFull"></i><b>Loaded</b><em class="hi">(लोडेड)</em></span></label>
+              <label class="tile"><input type="radio" name="loading" value="Empty"><span><i data-icon="boxEmpty"></i><b>Empty</b><em class="hi">(खाली)</em></span></label>
             </div>
             <p class="err">Choose Loaded or Empty</p>
           </div>
           <div class="field">
-            <label class="lbl" for="sKm">Odometer (KM)</label>
+            <label class="lbl" for="sKm">Odometer (KM) <span class="hi">(मीटर रीडिंग)</span> <span class="req">*</span></label>
             <input class="inp" id="sKm" name="odometer" type="number" inputmode="numeric" min="0" placeholder="KM reading">
+            <p class="err">Enter the odometer reading (KM)</p>
           </div>
         </div>
 
         <!-- 3 · WORK -->
-        <div class="sec"><span>3</span>Work</div>
+        <div class="sec"><span>3</span>Work <em class="hi">(काम)</em></div>
         <div class="grid">
           <div class="field">
-            <label class="lbl" for="sLoc">Location (Work location) <span class="req">*</span></label>
+            <label class="lbl" for="sLoc">Location (Work location) <span class="hi">(काम की जगह)</span> <span class="req">*</span></label>
             <input class="inp" id="sLoc" name="location" list="dlLocations" placeholder="Where is the work done">
             <p class="err">Enter the work location</p>
           </div>
           <div class="field">
-            <span class="lbl" id="lblStatus">Job Status <span class="req">*</span></span>
+            <span class="lbl" id="lblStatus">Job Status <span class="hi">(काम की स्थिति)</span> <span class="req">*</span></span>
             <div class="tiles status" role="radiogroup" aria-labelledby="lblStatus">
-              <label class="tile prog"><input type="radio" name="status" value="Progress"><span><i data-icon="clock"></i><b>Progress</b></span></label>
-              <label class="tile done"><input type="radio" name="status" value="Completed"><span><i data-icon="checkCircle"></i><b>Completed</b></span></label>
+              <label class="tile prog"><input type="radio" name="status" value="Progress"><span><i data-icon="clock"></i><b>Progress</b><em class="hi">(चालू)</em></span></label>
+              <label class="tile done"><input type="radio" name="status" value="Completed"><span><i data-icon="checkCircle"></i><b>Completed</b><em class="hi">(पूरा)</em></span></label>
             </div>
             <p class="err">Choose the Job Status</p>
           </div>
         </div>
 
         <div class="field">
-          <label class="lbl" for="sIssue">Actual Issue</label>
+          <label class="lbl" for="sIssue">Actual Issue <span class="hi">(असली खराबी / काम)</span> <span class="req">*</span></label>
           <textarea class="inp" id="sIssue" name="issue" rows="3" placeholder="What was the problem / what work was done"></textarea>
+          <p class="err">Write the actual issue</p>
         </div>
 
         <div class="grid">
           <div class="field">
-            <label class="lbl" for="sClose">Job Close Date</label>
+            <label class="lbl" for="sClose">Job Close Date <span class="hi">(जॉब बंद होने की तारीख)</span> <span class="req">*</span></label>
             <input class="inp" id="sClose" name="closeDate" type="date">
             <span class="quick" data-quick-date="sClose">
               <button type="button" data-day="0">Today</button>
@@ -139,18 +143,20 @@
             </span>
             <p class="note info" id="closeHint">Close date opens only when Job Status is <b>Completed</b>.</p>
             <p class="note" id="daysNote" hidden></p>
-            <p class="err">Close date can't be before the open date</p>
+            <p class="err">Choose the close date (not before the open date)</p>
           </div>
           <div class="field">
-            <label class="lbl" for="sBy">Issue Handled By</label>
+            <label class="lbl" for="sBy">Issue Handled By <span class="hi">(काम किसने किया)</span> <span class="req">*</span></label>
             <input class="inp" id="sBy" name="handledBy" list="dlHandlers" placeholder="Mechanic / person name">
+            <p class="err">Enter who handled the issue</p>
           </div>
         </div>
 
         <!-- REMARK (extra column) -->
         <div class="field remark">
-          <label class="lbl" for="sRemark">Remark</label>
-          <textarea class="inp" id="sRemark" name="remarks" rows="2" placeholder="Any remark (optional)"></textarea>
+          <label class="lbl" for="sRemark">Remark <span class="hi">(टिप्पणी)</span> <span class="req">*</span></label>
+          <textarea class="inp" id="sRemark" name="remarks" rows="2" placeholder="Any remark"></textarea>
+          <p class="err">Write a remark</p>
         </div>
 
         <div class="form-foot">
@@ -177,7 +183,7 @@
         </div>
 
         <div class="field">
-          <label class="lbl" for="pName">Part Name <span class="req">*</span></label>
+          <label class="lbl" for="pName">Part Name <span class="hi">(पार्ट का नाम)</span> <span class="req">*</span></label>
           <input class="inp" id="pName" name="partName" list="dlParts" placeholder="e.g. Engine Oil 15W40">
           <p class="note" id="stockNote" hidden></p>
           <p class="err">Enter the part name</p>
@@ -185,51 +191,51 @@
 
         <div class="grid">
           <div class="field">
-            <label class="lbl" for="pQty">Quantity <span class="req">*</span></label>
+            <label class="lbl" for="pQty">Quantity <span class="hi">(मात्रा)</span> <span class="req">*</span></label>
             <input class="inp" id="pQty" name="qty" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
             <p class="err">Enter the quantity</p>
           </div>
           <div class="field">
-            <label class="lbl" for="pUnit">Unit</label>
+            <label class="lbl" for="pUnit">Unit <span class="hi">(यूनिट)</span></label>
             <select class="inp" id="pUnit" name="unit">
               <option>Pcs</option><option>Litre</option><option>Kg</option><option>Set</option>
               <option>Box</option><option>Meter</option><option>Pair</option><option>Drum</option>
             </select>
           </div>
           <div class="field">
-            <label class="lbl" for="pRate">Rate (₹)</label>
+            <label class="lbl" for="pRate">Rate (₹) <span class="hi">(रेट)</span></label>
             <input class="inp" id="pRate" name="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
           </div>
           <div class="field">
-            <span class="lbl">Amount</span>
+            <span class="lbl">Amount <span class="hi">(कुल रकम)</span></span>
             <div class="amount"><span>₹</span><b id="invAmount">0</b></div>
           </div>
 
           <div class="field only-in">
-            <label class="lbl" for="pSupplier">Supplier / Shop</label>
+            <label class="lbl" for="pSupplier">Supplier / Shop <span class="hi">(सप्लायर / दुकान)</span></label>
             <input class="inp" id="pSupplier" name="supplier" list="dlSuppliers" placeholder="Dealer name">
           </div>
           <div class="field only-in">
-            <label class="lbl" for="pBill">Bill No.</label>
+            <label class="lbl" for="pBill">Bill No. <span class="hi">(बिल नंबर)</span></label>
             <input class="inp" id="pBill" name="invoiceNo" placeholder="Bill number">
           </div>
 
           <div class="field only-out">
-            <label class="lbl" for="pVehicle">Vehicle No <span class="req">*</span></label>
+            <label class="lbl" for="pVehicle">Vehicle No <span class="hi">(गाड़ी नंबर)</span> <span class="req">*</span></label>
             <input class="inp upper" id="pVehicle" name="vehicleNo" list="dlVehicles" placeholder="CG08AK4411" autocapitalize="characters">
             <p class="err">Enter the vehicle number</p>
           </div>
           <div class="field only-out">
-            <label class="lbl" for="pIssued">Given To</label>
+            <label class="lbl" for="pIssued">Given To <span class="hi">(किसको दिया)</span></label>
             <input class="inp" id="pIssued" name="issuedTo" list="dlHandlers" placeholder="Mechanic name">
           </div>
 
           <div class="field">
-            <label class="lbl" for="pNo">Part No. / Code</label>
+            <label class="lbl" for="pNo">Part No. / Code <span class="hi">(पार्ट नंबर / कोड)</span></label>
             <input class="inp" id="pNo" name="partNo" placeholder="Optional">
           </div>
           <div class="field">
-            <label class="lbl" for="pCat">Category</label>
+            <label class="lbl" for="pCat">Category <span class="hi">(श्रेणी)</span></label>
             <select class="inp" id="pCat" name="category">
               <option value="">Select</option>
               <option>Engine</option><option>Oil &amp; Lubricant</option><option>Filter</option>
@@ -239,15 +245,15 @@
             </select>
           </div>
           <div class="field">
-            <label class="lbl" for="pRack">Rack / Location</label>
+            <label class="lbl" for="pRack">Rack / Location <span class="hi">(रैक / जगह)</span></label>
             <input class="inp" id="pRack" name="rack" placeholder="e.g. Rack A-2">
           </div>
           <div class="field">
-            <label class="lbl" for="pMin">Minimum Stock</label>
+            <label class="lbl" for="pMin">Minimum Stock <span class="hi">(कम से कम स्टॉक)</span></label>
             <input class="inp" id="pMin" name="minStock" type="number" inputmode="numeric" min="0" placeholder="Alert below this">
           </div>
           <div class="field">
-            <label class="lbl" for="pDate">Date <span class="req">*</span></label>
+            <label class="lbl" for="pDate">Date <span class="hi">(तारीख)</span> <span class="req">*</span></label>
             <input class="inp" id="pDate" name="date" type="date">
             <span class="quick" data-quick-date="pDate">
               <button type="button" data-day="0">Today</button>
@@ -258,7 +264,7 @@
         </div>
 
         <div class="field remark">
-          <label class="lbl" for="pRemark">Remark</label>
+          <label class="lbl" for="pRemark">Remark <span class="hi">(टिप्पणी)</span></label>
           <textarea class="inp" id="pRemark" name="remarks" rows="2" placeholder="Any remark (optional)"></textarea>
         </div>
 
@@ -345,22 +351,44 @@
       <form class="close-job" id="closeJobForm" novalidate>
         <h3><i data-icon="checkCircle"></i>Mark this job Completed</h3>
         <div class="field">
-          <label class="lbl" for="cDate">Job Close Date <span class="req">*</span></label>
+          <label class="lbl" for="cDate">Job Close Date <span class="hi">(जॉब बंद होने की तारीख)</span> <span class="req">*</span></label>
           <input class="inp" id="cDate" name="closeDate" type="date">
           <p class="err">Choose a close date (not before the open date)</p>
         </div>
         <div class="field">
-          <label class="lbl" for="cBy">Issue Handled By</label>
+          <label class="lbl" for="cBy">Issue Handled By <span class="hi">(काम किसने किया)</span></label>
           <input class="inp" id="cBy" name="handledBy" list="dlHandlers" placeholder="Name">
         </div>
         <div class="field">
-          <label class="lbl" for="cRemark">Remark</label>
+          <label class="lbl" for="cRemark">Remark <span class="hi">(टिप्पणी)</span></label>
           <input class="inp" id="cRemark" name="remarks" placeholder="Optional">
         </div>
         <button class="btn btn-done wide" type="submit"><i data-icon="check"></i><span>Mark as Completed</span></button>
       </form>
     </div>
   </div>
+
+  <!-- ===================== LIVE STATUS (floating button + panel) ===================== -->
+  <button class="live-fab" id="liveFab" type="button" aria-label="Live Status — latest job cards" aria-expanded="false" aria-controls="livePanel">
+    <i data-icon="bars"></i><span class="dot" data-conn-dot></span>
+  </button>
+  <section class="live" id="livePanel" aria-label="Live Status" hidden>
+    <div class="live-head">
+      <span class="rec" aria-hidden="true"></span>
+      <div><b>Live Status</b><small>लाइव स्थिति · latest job cards</small></div>
+      <button class="live-min" id="liveClose" type="button" aria-label="Close Live Status"><i data-icon="minus"></i></button>
+    </div>
+    <div class="live-body">
+      <div class="live-stats">
+        <div class="ls prog"><b id="lsProg">0</b><small>In Progress</small><em>चालू</em></div>
+        <div class="ls done"><b id="lsDone">0</b><small>Completed</small><em>पूरा</em></div>
+        <div class="ls tot"><b id="lsTotal">0</b><small>Total Jobs</small><em>कुल</em></div>
+      </div>
+      <input class="inp live-q" id="liveQ" type="search" placeholder="Search vehicle / job no. (गाड़ी खोजें)" autocomplete="off" aria-label="Search vehicle or job number">
+      <div class="live-list" id="liveList"></div>
+      <div class="live-foot"><span class="dot" data-conn-dot></span><span id="liveUpd">—</span></div>
+    </div>
+  </section>
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
 

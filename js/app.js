@@ -42,7 +42,10 @@
     chevron: '<path d="m9 18 6-6-6-6"/>',
     chevDown: '<path d="m6 9 6 6 6-6"/>',
     external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
-    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+    pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    minus: '<path d="M5 12h14"/>',
+    bars: '<rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>'
   };
   const icon = (name, cls = '') => `<svg class="i${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
   const hydrateIcons = (root = document) => $$('i[data-icon]', root).forEach(el => { el.outerHTML = icon(el.dataset.icon, el.className); });
@@ -159,6 +162,7 @@
     note.hidden = !text;
     $('#connNoteText').textContent = text;
     note.title = msg || text;
+    renderLive();
   }
 
   /* =========================================================
@@ -172,6 +176,7 @@
       try {
         let d = await api.call('summary');
         state.summary = d; LS.set('summary', d);
+        state.updatedAt = new Date();
         setConn('ok');
         if (await syncQueue(true)) {            // entries kept on the phone were just uploaded → fresh numbers
           d = await api.call('summary');
@@ -201,6 +206,7 @@
     if (!vList.hidden) renderVList();
     vehicleChanged();
     fillJobNo(false);
+    renderLive();
   }
 
   /* =========================================================
@@ -463,7 +469,11 @@
     markBad(sEl.loading[0], !sEl.loading.value);
     markBad(sEl.location, !sEl.location.value.trim());
     markBad(sEl.status[0], !sEl.status.value);
-    markBad(sEl.closeDate, !!(sEl.openDate.value && sEl.closeDate.value && sEl.closeDate.value < sEl.openDate.value));
+    // every field is required; the close date only when the job is Completed
+    ['jobNo', 'driver', 'location', 'issue', 'handledBy', 'remarks'].forEach(n => markBad(sEl[n], !sEl[n].value.trim()));
+    markBad(sEl.odometer, sEl.odometer.value === '' || !(num(sEl.odometer.value) >= 0));
+    markBad(sEl.closeDate, sEl.status.value === 'Completed' &&
+      (!sEl.closeDate.value || !!(sEl.openDate.value && sEl.closeDate.value < sEl.openDate.value)));
     if ($('.field.bad', sForm)) { toast('Please fill the marked fields', 'err'); firstBadFocus(sForm); return; }
 
     const d = formObject(sForm);
@@ -631,6 +641,62 @@
     if (!queued) loadSummary();
   });
   cForm.addEventListener('input', e => { if (e.target.value) markBad(e.target, false); });
+
+  /* =========================================================
+     Live Status: floating button → latest job cards from the sheet
+     ========================================================= */
+  function renderLive() {
+    const livePanel = $('#livePanel'), liveQ = $('#liveQ');   // looked up here: also called while the app starts
+    if (!livePanel || livePanel.hidden) return;
+    const clock = d => d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    const s = S(), st = s.stats || {};
+    // entries saved on this phone (offline) are shown first, marked "on phone"
+    const waiting = queue.all().filter(x => x.action === 'add' && x.type === 'service' && x.data).reverse().map(x => ({
+      jobNo: x.data.jobNo, vehicleNo: vehicleKey(x.data.vehicleNo), location: x.data.location, openDate: x.data.openDate,
+      closeDate: x.data.closeDate, status: /complete/i.test(x.data.status) ? 'Completed' : 'Progress', onPhone: true
+    }));
+    const all = waiting.concat(Array.isArray(s.recent) ? s.recent : []);
+    const prog = st.openJobs != null ? st.openJobs : all.filter(r => r.status !== 'Completed').length;
+    const total = st.totalJobs != null ? st.totalJobs : all.length;
+    $('#lsProg').textContent = prog + waiting.filter(r => r.status !== 'Completed').length;
+    $('#lsDone').textContent = Math.max(0, total - prog) + waiting.filter(r => r.status === 'Completed').length;
+    $('#lsTotal').textContent = total + waiting.length;
+
+    const q = vehicleKey(liveQ.value), qt = liveQ.value.trim().toLowerCase();
+    const rows = all.filter(r => !qt || vehicleKey(r.vehicleNo).includes(q) || String(r.jobNo || '').toLowerCase().includes(qt));
+    const list = $('#liveList');
+    if (!api.url() && !all.length) list.innerHTML = '<p class="live-empty">Sheet is not connected yet.</p>';
+    else if (!rows.length) list.innerHTML = `<p class="live-empty">${qt ? 'No job card for “' + esc(liveQ.value.trim()) + '”.' : 'No job cards yet.'}</p>`;
+    else list.innerHTML = rows.slice(0, 40).map(r => {
+      const done = r.status === 'Completed';
+      const day = fmtDate(done && r.closeDate ? r.closeDate : r.openDate).replace(' ' + new Date().getFullYear(), '');
+      const where = [day, r.location].filter(Boolean).join(' · ');
+      return `<div class="live-row ${done ? 'done' : 'prog'}">
+        <span class="lr-no">${r.jobNo ? '#' + esc(r.jobNo) : '—'}</span>
+        <div class="lr-main"><b>${esc(r.vehicleNo || '—')}</b><small>${esc(where)}</small></div>
+        <span class="pill ${r.onPhone ? 'wait' : done ? 'ok' : 'prog'}">${r.onPhone ? 'On phone' : done ? 'Completed' : 'Progress'}</span>
+      </div>`;
+    }).join('');
+    const at = state.updatedAt;
+    $('#liveUpd').textContent = state.conn === 'ok' && at ? 'Updated ' + clock(at)
+      : state.conn === 'offline' ? 'Offline — showing last saved list' : state.conn === 'checking' ? 'Updating…' : 'Not updated — check the sheet connection';
+  }
+  const liveFab = $('#liveFab'), livePanel = $('#livePanel'), liveQ = $('#liveQ');
+  let liveTimer = null;
+  function openLive(open) {
+    livePanel.hidden = !open;
+    liveFab.setAttribute('aria-expanded', open);
+    liveFab.classList.toggle('on', open);
+    clearInterval(liveTimer);
+    if (!open) return;
+    renderLive();
+    loadSummary();
+    liveTimer = setInterval(() => { if (!document.hidden) loadSummary(); }, 30000);   // live: every 30 s while open
+  }
+  liveFab.addEventListener('click', () => openLive(livePanel.hidden));
+  $('#liveClose').addEventListener('click', () => { openLive(false); liveFab.focus(); });
+  liveQ.addEventListener('input', renderLive);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !livePanel.hidden && $$('.modal').every(m => m.hidden)) openLive(false); });
 
   /* =========================================================
      Modals & settings
