@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- wrench -->
+  <g transform="translate(18 20) scale(2.1) rotate(-20 12 12)">
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+  </g>
+  <!-- gear -->
+  <g transform="translate(120 12) scale(3)">
+    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+    <circle cx="12" cy="12" r="3"/>
+  </g>
+  <!-- hex nut -->
+  <g transform="translate(30 128)">
+    <path d="M30 2 54 16v28L30 58 6 44V16z"/>
+    <circle cx="30" cy="30" r="10"/>
+  </g>
+  <!-- screwdriver -->
+  <g transform="translate(118 112) rotate(40 40 40)">
+    <rect x="34" y="0" width="12" height="30" rx="5"/>
+    <path d="M37 30h6v8h-6z"/>
+    <path d="M40 38v34"/>
+    <path d="M37 72h6l-3 6z"/>
+  </g>
+  <!-- small bolts -->
+  <circle cx="104" cy="104" r="3"/>
+  <circle cx="200" cy="200" r="3"/>
+  <circle cx="12" cy="104" r="2"/>
+</svg>

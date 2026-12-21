@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vehicle Service · Daman Group</title>
+  <meta name="description" content="Daman Group vehicle service job card and parts stock register.">
+  <meta name="theme-color" content="#141922">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Daman Service">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-view="service">
+  <header class="hdr">
+    <div class="hdr-in">
+      <span class="logo"><img src="assets/logo.png" alt="Daman Group" width="40" height="40"></span>
+      <div class="brand">
+        <b>Daman Group</b>
+        <small id="hdrSub">Vehicle Service · Job Card</small>
+      </div>
+      <button class="hdr-btn install" id="installBtn" type="button" hidden><i data-icon="download"></i><span>Install App</span></button>
+      <button class="hdr-btn" id="settingsTop" type="button" aria-label="Settings" title="Settings">
+        <i data-icon="sliders"></i><span class="dot" data-conn-dot></span>
+      </button>
+    </div>
+    <div class="hazard" aria-hidden="true"></div>
+  </header>
+
+  <main class="wrap">
+    <nav class="seg-tabs" role="tablist" aria-label="Sections">
+      <button class="seg-tab" role="tab" data-view="service" aria-selected="true"><i data-icon="wrench"></i><span>Service</span></button>
+      <button class="seg-tab" role="tab" data-view="parts" aria-selected="false"><i data-icon="package"></i><span>Parts</span></button>
+    </nav>
+
+    <!-- shows only when the Google Sheet is not connected / offline -->
+    <button class="notice" id="connNote" type="button" hidden><i data-icon="cloudOff"></i><span id="connNoteText"></span><i data-icon="chevron"></i></button>
+
+    <!-- ===================== SERVICE (job card) ===================== -->
+    <section class="panel" id="servicePanel" role="tabpanel">
+      <form class="card" id="serviceForm" novalidate autocomplete="off">
+        <div class="card-head">
+          <span class="ch-ic"><i data-icon="wrench"></i></span>
+          <div>
+            <h1>Daman Vehicle Service Form</h1>
+            <p>सर्विस जॉब कार्ड · <span class="req">*</span> fields are required</p>
+          </div>
+        </div>
+
+        <!-- 1 · JOB -->
+        <div class="sec"><span>1</span>Job Details</div>
+        <div class="grid">
+          <div class="field">
+            <label class="lbl" for="sJobNo">Job Card Serial No</label>
+            <input class="inp" id="sJobNo" name="jobNo" placeholder="e.g. 1025" maxlength="30">
+          </div>
+          <div class="field">
+            <label class="lbl" for="sOpen">Job Open Date <span class="req">*</span></label>
+            <input class="inp" id="sOpen" name="openDate" type="date">
+            <span class="quick" data-quick-date="sOpen">
+              <button type="button" data-day="0">Today</button>
+              <button type="button" data-day="-1">Yesterday</button>
+            </span>
+            <p class="err">Choose the Job Open Date</p>
+          </div>
+        </div>
+
+        <!-- 2 · VEHICLE -->
+        <div class="sec"><span>2</span>Vehicle</div>
+        <div class="grid">
+          <div class="field">
+            <label class="lbl" for="sVehicle">Vehicle No <span class="req">*</span></label>
+            <div class="vsel" id="vehicleBox">
+              <span class="vsel-ic"><i data-icon="truck"></i></span>
+              <input class="inp" id="sVehicle" name="vehicleNo" placeholder="Search, e.g. 4411" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                     role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vehicleList">
+              <i data-icon="chevDown" class="vsel-arrow"></i>
+              <ul class="vlist" id="vehicleList" role="listbox" hidden></ul>
+            </div>
+            <p class="note" id="vehicleNote" hidden></p>
+            <p class="err" id="vehicleErr">Choose a vehicle from the list</p>
+          </div>
+          <div class="field">
+            <label class="lbl" for="sDriver">Driver Name</label>
+            <input class="inp" id="sDriver" name="driver" list="dlDrivers" placeholder="Driver's name">
+          </div>
+          <div class="field">
+            <span class="lbl" id="lblLoading">Loading Status <span class="req">*</span></span>
+            <div class="tiles" role="radiogroup" aria-labelledby="lblLoading">
+              <label class="tile"><input type="radio" name="loading" value="Loaded"><span><i data-icon="boxFull"></i><b>Loaded</b></span></label>
+              <label class="tile"><input type="radio" name="loading" value="Empty"><span><i data-icon="boxEmpty"></i><b>Empty</b></span></label>
+            </div>
+            <p class="err">Choose Loaded or Empty</p>
+          </div>
+          <div class="field">
+            <label class="lbl" for="sKm">Odometer (KM)</label>
+            <input class="inp" id="sKm" name="odometer" type="number" inputmode="numeric" min="0" placeholder="KM reading">
+          </div>
+        </div>
+
+        <!-- 3 · WORK -->
+        <div class="sec"><span>3</span>Work</div>
+        <div class="grid">
+          <div class="field">
+            <label class="lbl" for="sLoc">Location (Work location) <span class="req">*</span></label>
+            <input class="inp" id="sLoc" name="location" list="dlLocations" placeholder="Where is the work done">
+            <p class="err">Enter the work location</p>
+          </div>
+          <div class="field">
+            <span class="lbl" id="lblStatus">Job Status <span class="req">*</span></span>
+            <div class="tiles status" role="radiogroup" aria-labelledby="lblStatus">
+              <label class="tile prog"><input type="radio" name="status" value="Progress"><span><i data-icon="clock"></i><b>Progress</b></span></label>
+              <label class="tile done"><input type="radio" name="status" value="Completed"><span><i data-icon="checkCircle"></i><b>Completed</b></span></label>
+            </div>
+            <p class="err">Choose the Job Status</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="sIssue">Actual Issue</label>
+          <textarea class="inp" id="sIssue" name="issue" rows="3" placeholder="What was the problem / what work was done"></textarea>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label class="lbl" for="sClose">Job Close Date</label>
+            <input class="inp" id="sClose" name="closeDate" type="date">
+            <span class="quick" data-quick-date="sClose">
+              <button type="button" data-day="0">Today</button>
+              <button type="button" data-clear>Clear</button>
+            </span>
+            <p class="note" id="daysNote" hidden></p>
+            <p class="err">Close date can't be before the open date</p>
+          </div>
+          <div class="field">
+            <label class="lbl" for="sBy">Issue Handled By</label>
+            <input class="inp" id="sBy" name="handledBy" list="dlHandlers" placeholder="Mechanic / person name">
+          </div>
+        </div>
+
+        <!-- REMARK (extra column) -->
+        <div class="field remark">
+          <label class="lbl" for="sRemark">Remark</label>
+          <textarea class="inp" id="sRemark" name="remarks" rows="2" placeholder="Any remark (optional)"></textarea>
+        </div>
+
+        <div class="form-foot">
+          <button class="btn btn-ghost" type="button" data-clear-form="service">Clear form</button>
+          <button class="btn btn-main" type="submit"><i data-icon="send"></i><span>Submit</span></button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================== PARTS ===================== -->
+    <section class="panel" id="partsPanel" role="tabpanel">
+      <form class="card" id="inventoryForm" novalidate autocomplete="off">
+        <div class="card-head">
+          <span class="ch-ic blue"><i data-icon="package"></i></span>
+          <div>
+            <h1>Parts Stock</h1>
+            <p>पार्ट्स स्टॉक · In / Out register</p>
+          </div>
+        </div>
+
+        <div class="tiles io" role="radiogroup" aria-label="Stock in or out">
+          <label class="tile in"><input type="radio" name="txn" value="STOCK IN" checked><span><i data-icon="arrowDown"></i><b>Stock In</b><small>माल आया</small></span></label>
+          <label class="tile out"><input type="radio" name="txn" value="STOCK OUT"><span><i data-icon="arrowUp"></i><b>Stock Out</b><small>माल गया</small></span></label>
+        </div>
+
+        <div class="field">
+          <label class="lbl" for="pName">Part Name <span class="req">*</span></label>
+          <input class="inp" id="pName" name="partName" list="dlParts" placeholder="e.g. Engine Oil 15W40">
+          <p class="note" id="stockNote" hidden></p>
+          <p class="err">Enter the part name</p>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label class="lbl" for="pQty">Quantity <span class="req">*</span></label>
+            <input class="inp" id="pQty" name="qty" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+            <p class="err">Enter the quantity</p>
+          </div>
+          <div class="field">
+            <label class="lbl" for="pUnit">Unit</label>
+            <select class="inp" id="pUnit" name="unit">
+              <option>Pcs</option><option>Litre</option><option>Kg</option><option>Set</option>
+              <option>Box</option><option>Meter</option><option>Pair</option><option>Drum</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl" for="pRate">Rate (₹)</label>
+            <input class="inp" id="pRate" name="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+          </div>
+          <div class="field">
+            <span class="lbl">Amount</span>
+            <div class="amount"><span>₹</span><b id="invAmount">0</b></div>
+          </div>
+
+          <div class="field only-in">
+            <label class="lbl" for="pSupplier">Supplier / Shop</label>
+            <input class="inp" id="pSupplier" name="supplier" list="dlSuppliers" placeholder="Dealer name">
+          </div>
+          <div class="field only-in">
+            <label class="lbl" for="pBill">Bill No.</label>
+            <input class="inp" id="pBill" name="invoiceNo" placeholder="Bill number">
+          </div>
+
+          <div class="field only-out">
+            <label class="lbl" for="pVehicle">Vehicle No <span class="req">*</span></label>
+            <input class="inp upper" id="pVehicle" name="vehicleNo" list="dlVehicles" placeholder="CG08AK4411" autocapitalize="characters">
+            <p class="err">Enter the vehicle number</p>
+          </div>
+          <div class="field only-out">
+            <label class="lbl" for="pIssued">Given To</label>
+            <input class="inp" id="pIssued" name="issuedTo" list="dlHandlers" placeholder="Mechanic name">
+          </div>
+
+          <div class="field">
+            <label class="lbl" for="pNo">Part No. / Code</label>
+            <input class="inp" id="pNo" name="partNo" placeholder="Optional">
+          </div>
+          <div class="field">
+            <label class="lbl" for="pCat">Category</label>
+            <select class="inp" id="pCat" name="category">
+              <option value="">Select</option>
+              <option>Engine</option><option>Oil &amp; Lubricant</option><option>Filter</option>
+              <option>Brake</option><option>Tyre &amp; Tube</option><option>Battery</option>
+              <option>Electrical</option><option>Clutch &amp; Gear Box</option><option>Suspension &amp; Spring</option>
+              <option>Body &amp; Fabrication</option><option>Hydraulic</option><option>Tools</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl" for="pRack">Rack / Location</label>
+            <input class="inp" id="pRack" name="rack" placeholder="e.g. Rack A-2">
+          </div>
+          <div class="field">
+            <label class="lbl" for="pMin">Minimum Stock</label>
+            <input class="inp" id="pMin" name="minStock" type="number" inputmode="numeric" min="0" placeholder="Alert below this">
+          </div>
+          <div class="field">
+            <label class="lbl" for="pDate">Date <span class="req">*</span></label>
+            <input class="inp" id="pDate" name="date" type="date">
+            <span class="quick" data-quick-date="pDate">
+              <button type="button" data-day="0">Today</button>
+              <button type="button" data-day="-1">Yesterday</button>
+            </span>
+            <p class="err">Choose the date</p>
+          </div>
+        </div>
+
+        <div class="field remark">
+          <label class="lbl" for="pRemark">Remark</label>
+          <textarea class="inp" id="pRemark" name="remarks" rows="2" placeholder="Any remark (optional)"></textarea>
+        </div>
+
+        <div class="form-foot">
+          <button class="btn btn-ghost" type="button" data-clear-form="inventory">Clear form</button>
+          <button class="btn btn-main" type="submit"><i data-icon="send"></i><span>Save Stock In</span></button>
+        </div>
+      </form>
+    </section>
+
+    <footer class="foot">
+      <div class="foot-row">
+        <button type="button" class="foot-btn" id="settingsBtn"><span class="dot" data-conn-dot></span><span id="connText">Checking…</span><span class="sep">·</span>Settings</button>
+        <button type="button" class="foot-btn" id="installFoot"><i data-icon="download"></i>Install App</button>
+      </div>
+      <small>© Daman Group · damangroup.in</small>
+    </footer>
+  </main>
+
+  <!-- phone: app-style bottom menu -->
+  <nav class="bnav" aria-label="Sections">
+    <button class="seg-tab" data-view="service" aria-selected="true"><i data-icon="wrench"></i><span>Service</span></button>
+    <button class="seg-tab" data-view="parts" aria-selected="false"><i data-icon="package"></i><span>Parts</span></button>
+  </nav>
+
+  <!-- ===================== INSTALL (iPhone help) ===================== -->
+  <div class="modal" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle" hidden>
+    <div class="sheet">
+      <button class="x" type="button" data-close aria-label="Close"><i data-icon="x"></i></button>
+      <h2 id="installTitle">Install as App</h2>
+      <p class="sub">Use this website like a mobile app — icon on the home screen, opens full screen.</p>
+      <ol class="steps">
+        <li><b>Android (Chrome):</b> tap <b>Install App</b> at the top, or browser menu <b>⋮</b> → <b>Install app / Add to Home screen</b>.</li>
+        <li><b>iPhone (Safari):</b> tap <b>Share</b> <span class="kbd">⬆</span> → <b>Add to Home Screen</b> → <b>Add</b>.</li>
+        <li><b>Computer (Chrome / Edge):</b> click the install icon in the address bar.</li>
+      </ol>
+      <div class="sheet-acts"><button type="button" class="btn btn-main" data-close>OK</button></div>
+    </div>
+  </div>
+
+  <!-- ===================== SETTINGS ===================== -->
+  <div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
+    <div class="sheet">
+      <button class="x" type="button" data-close aria-label="Close"><i data-icon="x"></i></button>
+      <h2 id="setTitle">Google Sheet Connection</h2>
+      <p class="sub">Paste the Web App URL from Google Apps Script (see SETUP-GUIDE.md).</p>
+      <form id="settingsForm" autocomplete="off">
+        <div class="field">
+          <label class="lbl" for="setUrl">Web App URL</label>
+          <input class="inp" id="setUrl" name="url" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+        </div>
+        <div class="field">
+          <label class="lbl" for="setKey">Access Key <small>(only if set in the script)</small></label>
+          <input class="inp" id="setKey" name="key" type="password" placeholder="Optional">
+        </div>
+        <p class="result" id="testResult" hidden></p>
+        <div class="queue" id="queueBox" hidden>
+          <span><b id="queueCount">0</b> entries saved on this phone, waiting to upload</span>
+          <button class="btn btn-ghost sm" type="button" id="syncBtn">Upload Now</button>
+        </div>
+        <div class="sheet-acts">
+          <button type="button" class="btn btn-ghost" id="testBtn">Test</button>
+          <button type="submit" class="btn btn-main">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== SAVED ===================== -->
+  <div class="modal" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successTitle" hidden>
+    <div class="sheet center">
+      <div class="ok-badge" id="okBadge"><i data-icon="check"></i></div>
+      <h2 id="successTitle">Saved</h2>
+      <p class="sub" id="successMsg"></p>
+      <p class="id-pill" id="successId"></p>
+      <div class="sheet-acts">
+        <button type="button" class="btn btn-main wide" data-close id="successAgain">New Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== CLOSE AN OPEN JOB (from the Service form) ===================== -->
+  <div class="modal" id="closeModal" role="dialog" aria-modal="true" aria-labelledby="closeTitle" hidden>
+    <div class="sheet">
+      <button class="x" type="button" data-close aria-label="Close"><i data-icon="x"></i></button>
+      <h2 id="closeTitle">Close Job</h2>
+      <dl class="detail" id="closeInfo"></dl>
+      <form class="close-job" id="closeJobForm" novalidate>
+        <h3><i data-icon="checkCircle"></i>Mark this job Completed</h3>
+        <div class="field">
+          <label class="lbl" for="cDate">Job Close Date <span class="req">*</span></label>
+          <input class="inp" id="cDate" name="closeDate" type="date">
+          <p class="err">Choose a close date (not before the open date)</p>
+        </div>
+        <div class="field">
+          <label class="lbl" for="cBy">Issue Handled By</label>
+          <input class="inp" id="cBy" name="handledBy" list="dlHandlers" placeholder="Name">
+        </div>
+        <div class="field">
+          <label class="lbl" for="cRemark">Remark</label>
+          <input class="inp" id="cRemark" name="remarks" placeholder="Optional">
+        </div>
+        <button class="btn btn-done wide" type="submit"><i data-icon="check"></i><span>Mark as Completed</span></button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <datalist id="dlVehicles"></datalist>
+  <datalist id="dlDrivers"></datalist>
+  <datalist id="dlLocations"></datalist>
+  <datalist id="dlHandlers"></datalist>
+  <datalist id="dlParts"></datalist>
+  <datalist id="dlSuppliers"></datalist>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Not part of the website (kept only on this computer)
+google-apps-script/
+SETUP-GUIDE.md
+.claude/
+_test-mock.js
+*.tmp
+Thumbs.db
+desktop.ini

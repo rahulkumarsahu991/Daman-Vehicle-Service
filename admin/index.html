@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin Panel · Daman Group</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#141922">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Daman Admin">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="apple-touch-icon" href="../assets/admin-apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body data-page="dashboard">
+
+  <!-- ===================== LOGIN ===================== -->
+  <section class="login" id="login">
+    <form class="login-card" id="loginForm" autocomplete="off" novalidate>
+      <div class="hazard" aria-hidden="true"></div>
+      <img class="login-logo" src="../assets/logo.png" alt="Daman Group" width="72" height="72">
+      <h1>Admin Panel</h1>
+      <p class="sub">Daman Group · Vehicle Service</p>
+
+      <div class="field" id="urlField">
+        <label class="lbl" for="lgUrl">Google Web App URL</label>
+        <input class="inp" id="lgUrl" name="url" type="url" placeholder="https://script.google.com/macros/s/…/exec">
+      </div>
+      <div class="field">
+        <label class="lbl" for="lgKey">Admin Password</label>
+        <div class="pw">
+          <input class="inp" id="lgKey" name="key" type="password" placeholder="Enter admin password" autocomplete="current-password">
+          <button type="button" class="pw-eye" id="pwEye" aria-label="Show password"><i data-icon="eye"></i></button>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="lgRemember"> <span>Remember on this device</span></label>
+      <p class="login-err" id="loginErr" hidden></p>
+      <button class="btn btn-main wide" type="submit" id="loginBtn"><i data-icon="lock"></i><span>Sign In</span></button>
+      <button class="link-btn" type="button" id="changeUrl" hidden>Change Google Web App URL</button>
+      <a class="link-btn" href="../">← Open Staff App</a>
+    </form>
+  </section>
+
+  <!-- ===================== APP ===================== -->
+  <div class="app" id="app" hidden>
+    <aside class="side" aria-label="Admin menu">
+      <div class="side-brand">
+        <img src="../assets/logo.png" alt="" width="40" height="40">
+        <div><b>Daman Group</b><small>Admin Panel</small></div>
+      </div>
+      <nav class="side-nav">
+        <a href="#dashboard" data-page="dashboard" class="c-violet"><i data-icon="grid"></i><span>Dashboard</span></a>
+        <a href="#jobs" data-page="jobs" class="c-orange"><i data-icon="wrench"></i><span>Service Jobs</span><em id="navOpen" hidden></em></a>
+        <a href="#vehicles" data-page="vehicles" class="c-yellow"><i data-icon="truck"></i><span>Vehicles</span></a>
+        <a href="#parts" data-page="parts" class="c-blue"><i data-icon="swap"></i><span>Parts In / Out</span></a>
+        <a href="#stock" data-page="stock" class="c-green"><i data-icon="package"></i><span>Stock</span><em id="navLow" class="red" hidden></em></a>
+        <a href="#links" data-page="links" class="c-pink"><i data-icon="link"></i><span>Links &amp; Apps</span></a>
+      </nav>
+      <div class="side-foot">
+        <button type="button" class="side-btn" data-action="refresh"><i data-icon="refresh"></i><span>Refresh</span></button>
+        <button type="button" class="side-btn" data-action="logout"><i data-icon="logout"></i><span>Sign Out</span></button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="tb-title">
+          <h1 id="pageTitle">Dashboard</h1>
+          <small id="updated">—</small>
+        </div>
+        <button type="button" class="tb-btn" data-action="refresh" aria-label="Refresh" title="Refresh"><i data-icon="refresh"></i></button>
+        <a href="#links" class="tb-btn only-phone" aria-label="Links and settings" title="Links &amp; Apps"><i data-icon="link"></i></a>
+      </header>
+      <div class="hazard thin" aria-hidden="true"></div>
+
+      <main class="content">
+        <!-- ============ DASHBOARD ============ -->
+        <section class="page" id="pg-dashboard">
+          <div class="kpis" id="kpis"></div>
+
+          <div class="cols">
+            <div class="panel span-2">
+              <div class="p-head"><h2>Job cards per month</h2><span class="legend" id="monthLegend"></span></div>
+              <div class="chart" id="chartMonths"></div>
+            </div>
+            <div class="panel">
+              <div class="p-head"><h2>Loading status</h2></div>
+              <div id="loadSplit"></div>
+              <div class="p-head mt"><h2>Average time to close</h2></div>
+              <div id="closeTime"></div>
+            </div>
+          </div>
+
+          <div class="cols">
+            <div class="panel">
+              <div class="p-head"><h2>Jobs by location</h2><small>top 6</small></div>
+              <div id="chartLoc"></div>
+            </div>
+            <div class="panel">
+              <div class="p-head"><h2>Vehicles with most jobs</h2><small>top 6</small></div>
+              <div id="chartVeh"></div>
+            </div>
+            <div class="panel">
+              <div class="p-head"><h2>Mechanics (jobs handled)</h2><small>top 6</small></div>
+              <div id="chartMech"></div>
+            </div>
+          </div>
+
+          <div class="cols">
+            <div class="panel span-2">
+              <div class="p-head"><h2>Open jobs · oldest first</h2><a href="#jobs" data-goto-status="Progress">View all</a></div>
+              <div class="mini-list" id="openList"></div>
+            </div>
+            <div class="panel">
+              <div class="p-head"><h2>Low stock parts</h2><a href="#stock">View stock</a></div>
+              <div class="mini-list" id="lowList"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="p-head"><h2>Recent activity</h2></div>
+            <div class="mini-list" id="recentList"></div>
+          </div>
+        </section>
+
+        <!-- ============ SERVICE JOBS ============ -->
+        <section class="page" id="pg-jobs">
+          <div class="toolbar">
+            <label class="search"><i data-icon="search"></i><input type="search" id="jSearch" placeholder="Search vehicle, job no, driver, issue…" aria-label="Search jobs"></label>
+            <select class="inp sm" id="jMonth" aria-label="Month"></select>
+            <select class="inp sm" id="jLoc" aria-label="Location"></select>
+            <button type="button" class="btn btn-ghost sm" data-export="jobs"><i data-icon="download"></i><span>CSV</span></button>
+          </div>
+          <div class="chips" id="jStatus">
+            <button type="button" data-v="" class="on">All</button>
+            <button type="button" data-v="Progress" class="c-amber">In Progress</button>
+            <button type="button" data-v="Completed" class="c-green">Completed</button>
+          </div>
+          <div class="table-card">
+            <div class="t-sum" id="jSum"></div>
+            <div class="t-wrap"><table class="tbl" id="jTable"></table></div>
+            <div class="t-more" id="jMore"></div>
+          </div>
+        </section>
+
+        <!-- ============ VEHICLES ============ -->
+        <section class="page" id="pg-vehicles">
+          <div class="toolbar">
+            <label class="search"><i data-icon="search"></i><input type="search" id="vSearch" placeholder="Search vehicle number, driver…" aria-label="Search vehicles"></label>
+          </div>
+          <div class="chips" id="vFilter">
+            <button type="button" data-v="jobs" class="on">With job cards</button>
+            <button type="button" data-v="open" class="c-amber">Job in progress</button>
+            <button type="button" data-v="all">Full fleet</button>
+          </div>
+          <div class="t-sum light" id="vSum"></div>
+          <div class="vgrid" id="vGrid"></div>
+        </section>
+
+        <!-- ============ PARTS IN / OUT ============ -->
+        <section class="page" id="pg-parts">
+          <div class="kpis small" id="partKpis"></div>
+          <div class="toolbar">
+            <label class="search"><i data-icon="search"></i><input type="search" id="mSearch" placeholder="Search part, vehicle, supplier…" aria-label="Search parts"></label>
+            <select class="inp sm" id="mMonth" aria-label="Month"></select>
+            <button type="button" class="btn btn-ghost sm" data-export="moves"><i data-icon="download"></i><span>CSV</span></button>
+          </div>
+          <div class="chips" id="mType">
+            <button type="button" data-v="" class="on">All</button>
+            <button type="button" data-v="STOCK IN" class="c-blue">Stock In</button>
+            <button type="button" data-v="STOCK OUT" class="c-pink">Stock Out</button>
+          </div>
+          <div class="table-card">
+            <div class="t-sum" id="mSum"></div>
+            <div class="t-wrap"><table class="tbl" id="mTable"></table></div>
+            <div class="t-more" id="mMore"></div>
+          </div>
+        </section>
+
+        <!-- ============ STOCK ============ -->
+        <section class="page" id="pg-stock">
+          <div class="kpis small" id="stockKpis"></div>
+          <div class="toolbar">
+            <label class="search"><i data-icon="search"></i><input type="search" id="sSearch" placeholder="Search part, category, rack…" aria-label="Search stock"></label>
+            <button type="button" class="btn btn-ghost sm" data-export="stock"><i data-icon="download"></i><span>CSV</span></button>
+          </div>
+          <div class="chips" id="sStatus">
+            <button type="button" data-v="" class="on">All</button>
+            <button type="button" data-v="LOW" class="c-amber">Low</button>
+            <button type="button" data-v="OUT OF STOCK" class="c-red">Out of stock</button>
+            <button type="button" data-v="OK" class="c-green">OK</button>
+          </div>
+          <div class="table-card">
+            <div class="t-sum" id="sSum"></div>
+            <div class="t-wrap"><table class="tbl" id="sTable"></table></div>
+          </div>
+        </section>
+
+        <!-- ============ LINKS & APPS ============ -->
+        <section class="page" id="pg-links">
+          <div class="link-cards">
+            <div class="lcard orange">
+              <i data-icon="wrench"></i>
+              <h3>Staff App <small>(entry form)</small></h3>
+              <p>Share this link with drivers, mechanics and the workshop team.</p>
+              <div class="url"><code id="staffUrl"></code></div>
+              <div class="l-acts">
+                <button type="button" class="btn btn-main sm" data-copy="staffUrl"><i data-icon="copy"></i><span>Copy</span></button>
+                <a class="btn btn-ghost sm" id="staffOpen" href="../" target="_blank" rel="noopener"><i data-icon="external"></i><span>Open</span></a>
+              </div>
+            </div>
+            <div class="lcard violet">
+              <i data-icon="shield"></i>
+              <h3>Admin Panel <small>(this page)</small></h3>
+              <p>Only for managers. Needs the admin password.</p>
+              <div class="url"><code id="adminUrl"></code></div>
+              <div class="l-acts">
+                <button type="button" class="btn btn-main sm" data-copy="adminUrl"><i data-icon="copy"></i><span>Copy</span></button>
+                <button type="button" class="btn btn-ghost sm" id="installAdmin"><i data-icon="download"></i><span>Install as App</span></button>
+              </div>
+            </div>
+            <div class="lcard green">
+              <i data-icon="sheet"></i>
+              <h3>Google Sheets</h3>
+              <p>All data is saved in these two sheets.</p>
+              <div class="l-acts col">
+                <a class="btn btn-ghost sm" id="svcSheet" href="#" target="_blank" rel="noopener"><i data-icon="external"></i><span>Vehicle Service Records</span></a>
+                <a class="btn btn-ghost sm" id="invSheet" href="#" target="_blank" rel="noopener"><i data-icon="external"></i><span>Part Inventory</span></a>
+              </div>
+            </div>
+            <div class="lcard blue">
+              <i data-icon="phone"></i>
+              <h3>Install on phone</h3>
+              <ol class="steps">
+                <li><b>Android (Chrome):</b> open the link → menu <b>⋮</b> → <b>Install app</b>.</li>
+                <li><b>iPhone (Safari):</b> open the link → <b>Share ⬆</b> → <b>Add to Home Screen</b>.</li>
+                <li>Staff App and Admin Panel install as <b>two separate apps</b>.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><h2>Connection</h2></div>
+            <p class="muted small">Google Web App URL: <code id="curUrl"></code></p>
+            <div class="l-acts">
+              <button type="button" class="btn btn-ghost sm" data-action="logout"><i data-icon="logout"></i><span>Sign Out</span></button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- phone: bottom menu -->
+    <nav class="abnav" aria-label="Admin menu">
+      <a href="#dashboard" data-page="dashboard" class="c-violet"><i data-icon="grid"></i><span>Home</span></a>
+      <a href="#jobs" data-page="jobs" class="c-orange"><i data-icon="wrench"></i><span>Jobs</span></a>
+      <a href="#vehicles" data-page="vehicles" class="c-yellow"><i data-icon="truck"></i><span>Vehicles</span></a>
+      <a href="#parts" data-page="parts" class="c-blue"><i data-icon="swap"></i><span>Parts</span></a>
+      <a href="#stock" data-page="stock" class="c-green"><i data-icon="package"></i><span>Stock</span></a>
+    </nav>
+  </div>
+
+  <!-- ===================== JOB DETAIL / EDIT ===================== -->
+  <div class="modal" id="jobModal" role="dialog" aria-modal="true" aria-labelledby="jobTitle" hidden>
+    <div class="sheet wide">
+      <button class="x" type="button" data-close aria-label="Close"><i data-icon="x"></i></button>
+      <h2 id="jobTitle">Job Card</h2>
+      <p class="sub" id="jobSub"></p>
+      <form id="jobForm" novalidate autocomplete="off">
+        <div class="fgrid">
+          <div class="field"><label class="lbl" for="eJobNo">Job Card Serial No</label><input class="inp" id="eJobNo" name="jobNo"></div>
+          <div class="field"><label class="lbl" for="eOpen">Job Open Date *</label><input class="inp" id="eOpen" name="openDate" type="date"></div>
+          <div class="field"><label class="lbl" for="eVeh">Vehicle No *</label><input class="inp upper" id="eVeh" name="vehicleNo" list="dlVeh"></div>
+          <div class="field"><label class="lbl" for="eDriver">Driver Name</label><input class="inp" id="eDriver" name="driver"></div>
+          <div class="field"><label class="lbl" for="eLoad">Loading Status</label><select class="inp" id="eLoad" name="loading"><option>Loaded</option><option>Empty</option></select></div>
+          <div class="field"><label class="lbl" for="eKm">Odometer (KM)</label><input class="inp" id="eKm" name="odometer" type="number" min="0"></div>
+          <div class="field"><label class="lbl" for="eLoc">Location (Work location)</label><input class="inp" id="eLoc" name="location"></div>
+          <div class="field"><label class="lbl" for="eStatus">Job Status</label><select class="inp" id="eStatus" name="status"><option>Progress</option><option>Completed</option></select></div>
+          <div class="field full"><label class="lbl" for="eIssue">Actual Issue</label><textarea class="inp" id="eIssue" name="issue" rows="2"></textarea></div>
+          <div class="field"><label class="lbl" for="eClose">Job Close Date</label><input class="inp" id="eClose" name="closeDate" type="date"></div>
+          <div class="field"><label class="lbl" for="eBy">Issue Handled By</label><input class="inp" id="eBy" name="handledBy"></div>
+          <div class="field full"><label class="lbl" for="eRemark">Remark</label><textarea class="inp" id="eRemark" name="remarks" rows="2"></textarea></div>
+        </div>
+        <p class="form-err" id="jobErr" hidden></p>
+        <div class="sheet-acts">
+          <button type="button" class="btn btn-done" id="quickDone"><i data-icon="check"></i><span>Mark Completed Today</span></button>
+          <button type="submit" class="btn btn-main"><i data-icon="save"></i><span>Save Changes</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== VEHICLE HISTORY ===================== -->
+  <div class="modal" id="vehModal" role="dialog" aria-modal="true" aria-labelledby="vehTitle" hidden>
+    <div class="sheet wide">
+      <button class="x" type="button" data-close aria-label="Close"><i data-icon="x"></i></button>
+      <h2 id="vehTitle">Vehicle</h2>
+      <p class="sub" id="vehSub"></p>
+      <div class="kpis tiny" id="vehKpis"></div>
+      <h3 class="h3">Job cards</h3>
+      <div class="timeline" id="vehJobs"></div>
+      <h3 class="h3">Parts given to this vehicle</h3>
+      <div class="mini-list" id="vehParts"></div>
+    </div>
+  </div>
+
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <datalist id="dlVeh"></datalist>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>
