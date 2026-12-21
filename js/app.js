@@ -504,9 +504,9 @@
     markBad(sEl.loading[0], !sEl.loading.value);
     markBad(sEl.location, !sEl.location.value.trim());
     markBad(sEl.status[0], !sEl.status.value);
-    // required: everything except Driver Name (optional) · the close date only when the job is Completed
+    // required: everything except Driver Name and Remark (optional) · the close date only when the job is Completed
     // · Sr. No. is automatic (typed only for the very first job card)
-    ['location', 'issue', 'handledBy', 'remarks'].forEach(n => markBad(sEl[n], !sEl[n].value.trim()));
+    ['location', 'issue', 'handledBy'].forEach(n => markBad(sEl[n], !sEl[n].value.trim()));
     markBad(sEl.jobNo, !sEl.jobNo.readOnly && !sEl.jobNo.value.trim());
     markBad(sEl.odometer, sEl.odometer.value === '' || !(num(sEl.odometer.value) >= 0));
     markBad(sEl.closeDate, sEl.status.value === 'Completed' &&

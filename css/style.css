@@ -1,6 +1,6 @@
 /* =====================================================================
  * Daman Group — Vehicle Service (staff app)
- * All white: light page, white heading and cards, black text,
+ * Ice blue page (#EAF0FA), white heading and cards, black text,
  * colours from the SERVICE logo (orange + navy). Big, easy-to-read text.
  * Each section has its own colour:  Service = orange · Parts = blue.
  * (Records live in the Admin Panel.)  Mobile: app-style bottom menu.
@@ -10,7 +10,7 @@
   --ink: #101216;                           /* text on white */
   --ink-2: #262a33;                         /* labels */
   --muted: #5f6675;                         /* hints */
-  --line: #e3e6ec;
+  --line: #dde4f0;
   --field: #f5f6f8;
   --field-b: #cdd2db;
   --navy: #1a1f4e;                          /* logo navy */
@@ -34,16 +34,16 @@ body[data-view="parts"] { --ac: #2563eb; --ac-2: #4f8df7; --ac-d: #1d4fd8; --ac-
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }   /* no html background: the body colour must spread to the page */
 body {
-  margin: 0; min-height: 100vh; color: var(--ink); background: #f6f7f9;
+  margin: 0; min-height: 100vh; color: var(--ink); background: #eaf0fa;
   font: 400 16px/1.5 var(--font); -webkit-font-smoothing: antialiased;
   padding-bottom: calc(var(--bnav-h) + env(safe-area-inset-bottom));
 }
-/* white workshop wall with a faint tool pattern */
+/* ice blue workshop wall with a faint tool pattern */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
     url("../assets/workshop-pattern.svg") 0 0 / 220px 220px,
-    linear-gradient(180deg, #ffffff 0%, #f6f7f9 55%, #eef0f3 100%);
+    linear-gradient(180deg, #f0f4fc 0%, #eaf0fa 50%, #e3eaf7 100%);
 }
 /* a very light touch of the logo colours */
 body::after {
