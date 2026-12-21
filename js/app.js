@@ -74,7 +74,6 @@
      ========================================================= */
   const api = {
     url() { return String(LS.get('url', '') || CFG.SCRIPT_URL || '').trim(); },
-    key() { return String(LS.get('key', '') || CFG.ACCESS_KEY || ''); },
     async call(action, payload = {}, opts = {}) {
       const url = opts.url != null ? opts.url : this.url();
       if (!url) { const e = new Error('Google Sheet is not connected yet.'); e.notConfigured = true; throw e; }
@@ -84,7 +83,7 @@
         // text/plain body = "simple" request, so no CORS pre-flight is needed
         const res = await fetch(url, {
           method: 'POST',
-          body: JSON.stringify(Object.assign({ action, key: opts.key != null ? opts.key : this.key() }, payload)),
+          body: JSON.stringify(Object.assign({ action }, payload)),
           signal: ctrl.signal,
           redirect: 'follow'
         });
@@ -653,7 +652,6 @@
   const setForm = $('#settingsForm');
   function openSettings() {
     setForm.elements.url.value = api.url();
-    setForm.elements.key.value = api.key();
     $('#testResult').hidden = true;
     renderQueueBox();
     openModal($('#settingsModal'));
@@ -667,13 +665,13 @@
 
   const validUrl = u => /^https:\/\/script\.google(usercontent)?\.com\/.+/i.test(u);
   $('#testBtn').addEventListener('click', async () => {
-    const url = setForm.elements.url.value.trim(), key = setForm.elements.key.value;
+    const url = setForm.elements.url.value.trim();
     const out = $('#testResult');
     out.hidden = false; out.className = 'result';
     if (!validUrl(url)) { out.classList.add('bad'); out.textContent = 'This is not a Google Apps Script Web App URL. It starts with https://script.google.com/macros/s/ and ends with /exec'; return; }
     const btn = $('#testBtn'); setBusy(btn, true, 'Testing…');
     try {
-      const d = await api.call('ping', {}, { url, key, timeout: 30000 });
+      const d = await api.call('ping', {}, { url, timeout: 30000 });
       out.innerHTML = `✔ Connected — <a href="${esc(d.serviceSheetUrl)}" target="_blank" rel="noopener">Service sheet</a> · <a href="${esc(d.inventorySheetUrl)}" target="_blank" rel="noopener">Inventory sheet</a>`;
     } catch (e) { out.classList.add('bad'); out.textContent = '✖ ' + e.message; }
     finally { setBusy(btn, false); }
@@ -682,7 +680,7 @@
     e.preventDefault();
     const url = setForm.elements.url.value.trim();
     if (url && !validUrl(url)) { toast('Please paste a valid Google Apps Script Web App URL', 'err'); return; }
-    LS.set('url', url); LS.set('key', setForm.elements.key.value);
+    LS.set('url', url);
     closeModal($('#settingsModal'));
     toast(url ? 'Saved — connecting…' : 'Google Sheet disconnected', url ? 'ok' : 'err');
     await loadSummary(true);
@@ -738,6 +736,7 @@
   /* =========================================================
      Init
      ========================================================= */
+  try { localStorage.removeItem('dg_key'); } catch (e) { /* old Access Key, no longer used */ }
   hydrateIcons();
   buildVehicles();
   resetServiceForm();

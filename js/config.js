@@ -1,10 +1,9 @@
 /* =========================================================
    Daman Group · Vehicle Job Card — SETTINGS
    ---------------------------------------------------------
-   1. Paste your Google Apps Script "Web App URL" below
-      (it ends with /exec). See SETUP-GUIDE.md.
-   2. If you set an ACCESS_KEY inside Code.gs, put the same
-      key here (or only in the website's Settings).
+   Paste your Google Apps Script "Web App URL" below
+   (it ends with /exec). See SETUP-GUIDE.md.
+   Never put any password in this file — the website is public.
 
    You can ALSO paste the URL from the website itself
    ("Settings" at the bottom of the page). Putting it here means
@@ -13,7 +12,6 @@
    ========================================================= */
 window.DAMAN_CONFIG = {
   SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzgbkWOi4f5MfLrBDEIT6Z1zvOgLFObp5m32AU3j4wcJodO0XlCwC3QvEtyD5RCA5cJ/exec",
-  ACCESS_KEY: "",
 
   // Vehicle No list (same as the Google Form "DAMAN VEHICLE SERVICE FORM").
   // New vehicle? Add its number here, in the same format.
