@@ -60,6 +60,7 @@
           <div class="field">
             <label class="lbl" for="sJobNo">Job Card Serial No</label>
             <input class="inp" id="sJobNo" name="jobNo" placeholder="e.g. 1025" maxlength="30">
+            <p class="note info" id="jobNoNote" hidden></p>
           </div>
           <div class="field">
             <label class="lbl" for="sOpen">Job Open Date <span class="req">*</span></label>
@@ -136,6 +137,7 @@
               <button type="button" data-day="0">Today</button>
               <button type="button" data-clear>Clear</button>
             </span>
+            <p class="note info" id="closeHint">Close date opens only when Job Status is <b>Completed</b>.</p>
             <p class="note" id="daysNote" hidden></p>
             <p class="err">Close date can't be before the open date</p>
           </div>

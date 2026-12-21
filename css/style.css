@@ -335,7 +335,7 @@ input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
 /* ---------- toasts ---------- */
 .toasts { position: fixed; z-index: 200; left: 50%; bottom: calc(18px + var(--bnav-h) + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: 8px; width: min(92vw, 420px); pointer-events: none; }
 .toast { padding: 12px 16px; border-radius: 13px; background: #0f141d; color: #fff; font-size: 14px; font-weight: 500; box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .6); border: 1px solid rgba(255, 255, 255, .1); border-left: 5px solid #22c272; animation: up .25s ease; }
-.toast.err { border-left-color: #ff7a7a; background: #3a1d24; }
+.toast.err { display: block; border-left-color: #ff7a7a; background: #3a1d24; }   /* (.err alone hides form errors) */
 
 /* ---------- tablets & computers ---------- */
 @media (min-width: 600px) {
@@ -380,3 +380,9 @@ input[type="number"]::-webkit-inner-spin-button { opacity: .4; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- locked fields: auto Job Card No · close date while job is in Progress ---------- */
+.inp:disabled, .inp[readonly] { background: #eef1f6; color: var(--ink-2); cursor: not-allowed; }
+.inp[readonly] { cursor: default; font-weight: 700; }
+.quick button:disabled { opacity: .45; cursor: not-allowed; }
+.note .link { border: 0; background: none; padding: 0; margin-left: 4px; color: var(--ac-d); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }

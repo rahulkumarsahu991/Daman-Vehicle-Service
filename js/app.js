@@ -201,6 +201,7 @@
     $('#dlSuppliers').innerHTML = opt(recent.get('suppliers').concat(s.suppliers || []));
     if (!vList.hidden) renderVList();
     vehicleChanged();
+    fillJobNo(false);
   }
 
   /* =========================================================
@@ -297,7 +298,9 @@
     } else {
       $('#successTitle').textContent = type === 'service' ? 'Job Card Submitted' : 'Stock Saved';
       $('#successMsg').textContent = `Added to the ${type === 'service' ? 'Vehicle Service Records' : 'Part Inventory'} Google Sheet.`;
-      $('#successId').textContent = (res && res.id) || '';
+      $('#successId').textContent = (res && res.jobNo ? 'Job Card #' + res.jobNo + ' · ' : '') + ((res && res.id) || '');
+      if (res && res.jobNo) state.lastJobNo = res.jobNo;
+      if (res && res.jobNoChanged) toast(`#${res.askedJobNo} was already used, so this job card got #${res.jobNo}`, 'err', 7000);
     }
     $('#successAgain').dataset.form = type;
     openModal($('#successModal'));
@@ -405,13 +408,37 @@
     note.hidden = false; note.className = 'note info';
     note.innerHTML = n === 0 ? 'Job closed the <b>same day</b>' : `Job closed in <b>${daysWord(n)}</b>`;
   }
-  $$('input[name="status"]', sForm).forEach(r => r.addEventListener('change', () => {
-    markBad(r, false);
-    const done = sEl.status.value === 'Completed';
-    if (done && !sEl.closeDate.value) { sEl.closeDate.value = todayISO(); sEl.closeDate.dataset.auto = '1'; }
-    if (!done && sEl.closeDate.dataset.auto) { sEl.closeDate.value = ''; delete sEl.closeDate.dataset.auto; }
+  // Close date can be chosen only when the job is Completed (Progress → locked and empty)
+  function syncCloseDate() {
+    const done = sEl.status.value === 'Completed', c = sEl.closeDate;
+    c.disabled = !done;
+    $$('[data-quick-date="sClose"] button', sForm).forEach(b => { b.disabled = !done; });
+    $('#closeHint').hidden = done;
+    if (!done) { c.value = ''; delete c.dataset.auto; markBad(c, false); }
+    else if (!c.value) { c.value = todayISO(); c.dataset.auto = '1'; }
     syncDateButtons(sForm); datesChanged();
-  }));
+  }
+  $$('input[name="status"]', sForm).forEach(r => r.addEventListener('change', () => { markBad(r, false); syncCloseDate(); }));
+
+  // Job Card Serial No: comes by itself = next number after the last job card in the sheet
+  const bumpSerial = s => { const m = String(s || '').trim().match(/^(.*?)(\d+)$/); return m ? m[1] + String(+m[2] + 1).padStart(m[2].length, '0') : ''; };
+  const serialNum = s => { const m = String(s || '').match(/(\d+)$/); return m ? +m[1] : -1; };
+  function nextSerial() {
+    const c = [S().nextJobNo || '', bumpSerial(state.lastJobNo)]
+      .concat(queue.all().filter(q => q.action === 'add' && q.type === 'service').map(q => bumpSerial(q.data && q.data.jobNo)));
+    return c.filter(Boolean).sort((a, b) => serialNum(b) - serialNum(a))[0] || '';
+  }
+  function fillJobNo(force) {
+    const f = sEl.jobNo, note = $('#jobNoNote');
+    if (!force && f.value && !f.dataset.auto) return;          // typed by hand → leave it
+    const n = nextSerial();
+    if (n) { f.value = n; f.dataset.auto = '1'; f.readOnly = true; note.hidden = false; note.innerHTML = 'Auto number · next after the last job card. <button type="button" class="link" id="jobNoEdit">Change</button>'; }
+    else { if (f.dataset.auto) f.value = ''; delete f.dataset.auto; f.readOnly = false; note.hidden = false; note.textContent = 'First job card: type its number. Next ones will come automatically.'; }
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#jobNoEdit')) return;
+    const f = sEl.jobNo; f.readOnly = false; delete f.dataset.auto; $('#jobNoNote').hidden = true; f.focus(); f.select();
+  });
   $$('input[name="loading"]', sForm).forEach(r => r.addEventListener('change', () => markBad(r, false)));
   sEl.openDate.addEventListener('change', datesChanged);
   sEl.closeDate.addEventListener('change', () => { delete sEl.closeDate.dataset.auto; datesChanged(); });
@@ -423,7 +450,8 @@
     $('#vehicleNote').hidden = true; $('#daysNote').hidden = true;
     $$('.bad', sForm).forEach(f => f.classList.remove('bad'));
     vClose();
-    syncDateButtons(sForm);
+    fillJobNo(true);
+    syncCloseDate();
   }
 
   sForm.addEventListener('submit', async e => {
@@ -446,7 +474,7 @@
       issue: d.issue, closeDate: d.closeDate, handledBy: d.handledBy, remarks: d.remarks
     };
     recent.add('drivers', d.driver); recent.add('locations', d.location); recent.add('handlers', d.handledBy);
-    if (await submitEntry('service', data, $('.btn-main', sForm))) { resetServiceForm(); afterData(); }
+    if (await submitEntry('service', data, $('.btn-main', sForm))) { if (data.jobNo) state.lastJobNo = data.jobNo; resetServiceForm(); afterData(); }
   });
   sForm.addEventListener('input', e => { if (e.target.type !== 'radio' && e.target.value) markBad(e.target, false); });
 
