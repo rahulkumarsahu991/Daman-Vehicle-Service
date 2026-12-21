@@ -666,6 +666,7 @@
     const rows = all.filter(r => !qt || vehicleKey(r.vehicleNo).includes(q) || String(r.jobNo || '').toLowerCase().includes(qt));
     const list = $('#liveList');
     if (!api.url() && !all.length) list.innerHTML = '<p class="live-empty">Sheet is not connected yet.</p>';
+    else if (state.summary && !Array.isArray(s.recent) && !all.length) list.innerHTML = '<p class="live-empty">The job list needs the latest Code.gs in Google Apps Script (Deploy → New version).</p>';
     else if (!rows.length) list.innerHTML = `<p class="live-empty">${qt ? 'No job card for “' + esc(liveQ.value.trim()) + '”.' : 'No job cards yet.'}</p>`;
     else list.innerHTML = rows.slice(0, 40).map(r => {
       const done = r.status === 'Completed';
