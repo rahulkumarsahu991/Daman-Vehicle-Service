@@ -188,6 +188,7 @@
     st.data = prepare(d); st.loadedAt = new Date();
     $('#login').hidden = true; $('#app').hidden = false;
     setLoginBusy(false);
+    setConn('ok');
     buildFilters(); route(); updateChrome();
   }
 
@@ -196,13 +197,46 @@
     try {
       const d = await api.call('adminData');
       st.data = prepare(d); st.loadedAt = new Date();
+      setConn('ok');
       buildFilters(); renderPage(st.page); updateChrome();
       if (!quiet) toast('Data refreshed');
     } catch (e) {
       if (e.auth) { keyStore.clear(); showLogin(e.message); }
-      else toast(e.message, true);
+      else { setConn('err', e.message); toast(e.message, true); }
     } finally { btns.forEach(b => b.classList.remove('busy')); }
   }
+
+  /* ---------- Google Sheet connection: shown here (the staff app shows none) ---------- */
+  const conn = { kind: 'checking', at: null, msg: '' };
+  const hhmm = t => `${pad(t.getHours())}:${pad(t.getMinutes())}`;
+  function setConn(kind, msg) {
+    conn.kind = kind; conn.msg = msg || '';
+    if (kind !== 'checking') conn.at = new Date();
+    const label = { ok: 'Sheet connected', err: 'Not connected', checking: 'Checking…' }[kind] || '';
+    [['#connChip', ''], ['#connBig', ' big']].forEach(([sel, extra]) => {
+      const el = $(sel); if (!el) return;
+      el.className = 'conn ' + kind + extra;
+      $('b', el).textContent = label;
+      el.title = kind === 'err' && conn.msg ? 'Not connected — ' + conn.msg : 'Google Sheet: ' + label;
+    });
+    const w = $('#connWhen');
+    if (w) w.textContent = !conn.at ? '' : kind === 'ok' ? 'Checked ' + hhmm(conn.at)
+      : kind === 'err' ? 'Last try ' + hhmm(conn.at) + (conn.msg ? ' · ' + conn.msg : '') : '';
+  }
+  let pinging = false;
+  async function checkConn(show) {
+    if (pinging || $('#app').hidden) return;
+    pinging = true;
+    if (show) setConn('checking');
+    try { await api.call('ping'); setConn('ok'); if (show) toast('Google Sheet is connected'); }
+    catch (e) { setConn('err', e.message); if (show) toast(e.message, true); }
+    finally { pinging = false; }
+  }
+  $('#testConn').addEventListener('click', () => checkConn(true));
+  setInterval(() => { if (!document.hidden) checkConn(false); }, 60000);      // keeps the status live
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkConn(false); });
+  window.addEventListener('offline', () => setConn('err', 'No internet on this device'));
+  window.addEventListener('online', () => checkConn(false));
 
   function logout() {
     keyStore.clear(); st.data = null; closeModals();
@@ -222,8 +256,7 @@
     const no = $('#navOpen'); no.textContent = open; no.hidden = !open; no.title = open + ' jobs in progress';
     const nl = $('#navLow'); nl.textContent = low; nl.hidden = !low; nl.title = low + ' parts low / out of stock';
     if (st.loadedAt) {
-      const t = st.loadedAt;
-      $('#updated').textContent = `Updated ${pad(t.getHours())}:${pad(t.getMinutes())} · ${fmtN(d.jobs.length)} job cards · ${fmtN(d.moves.length)} part entries`;
+      $('#updText').innerHTML = `<span>Updated ${hhmm(st.loadedAt)}</span><span class="hide-sm"> · ${fmtN(d.jobs.length)} job cards · ${fmtN(d.moves.length)} part entries</span>`;
     }
   }
 
@@ -255,7 +288,8 @@
   /* =========================================================
      Charts (dataviz palette: slot 1 blue, slot 2 orange …)
      ========================================================= */
-  const C = { blue: '#257de0', orange: '#f47230', aqua: '#00b894', violet: '#6a4ce2' };
+  // dark-surface steps of the same slots (the panel is frozen glass on a dark wall)
+  const C = { blue: '#338ced', orange: '#e76624', aqua: '#00a888', violet: '#9887ef' };
 
   function lastMonths(n) {
     const [y, m] = today().split('-').map(Number); const out = [];

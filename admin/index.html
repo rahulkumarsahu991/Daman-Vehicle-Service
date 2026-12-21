@@ -70,9 +70,10 @@
 
     <div class="main">
       <header class="topbar">
+        <img class="tb-logo" src="../assets/logo.png" alt="Daman Group" width="42" height="42">
         <div class="tb-title">
           <h1 id="pageTitle">Dashboard</h1>
-          <small id="updated">—</small>
+          <small id="updated"><span class="conn" id="connChip" title="Google Sheet connection"><i></i><b>Checking…</b></span><span id="updText"></span></small>
         </div>
         <button type="button" class="tb-btn" data-action="refresh" aria-label="Refresh" title="Refresh"><i data-icon="refresh"></i></button>
         <a href="#links" class="tb-btn only-phone" aria-label="Links and settings" title="Links &amp; Apps"><i data-icon="link"></i></a>
@@ -245,9 +246,11 @@
             </div>
           </div>
           <div class="panel">
-            <div class="p-head"><h2>Connection</h2></div>
+            <div class="p-head"><h2>Google Sheet connection</h2></div>
+            <p class="conn-line"><span class="conn big" id="connBig"><i></i><b>Checking…</b></span><span class="muted small" id="connWhen"></span></p>
             <p class="muted small">Google Web App URL: <code id="curUrl"></code></p>
             <div class="l-acts">
+              <button type="button" class="btn btn-main sm" id="testConn"><i data-icon="refresh"></i><span>Test connection</span></button>
               <button type="button" class="btn btn-ghost sm" data-action="logout"><i data-icon="logout"></i><span>Sign Out</span></button>
             </div>
           </div>

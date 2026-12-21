@@ -76,7 +76,8 @@
      API — Google Apps Script Web App
      ========================================================= */
   const api = {
-    url() { return String(LS.get('url', '') || CFG.SCRIPT_URL || '').trim(); },
+    // the link in js/config.js wins, so an old link saved on a phone can never break the form
+    url() { return String(CFG.SCRIPT_URL || LS.get('url', '') || '').trim(); },
     async call(action, payload = {}, opts = {}) {
       const url = opts.url != null ? opts.url : this.url();
       if (!url) { const e = new Error('Google Sheet is not connected yet.'); e.notConfigured = true; throw e; }
@@ -146,22 +147,12 @@
     setTimeout(() => el.remove(), ms);
   }
 
-  /* ---------- connection status ---------- */
+  /* ---------- connection status ----------
+     Kept quietly for the app itself (offline saving, Live Status dot).
+     The staff screen shows no "sheet connected" messages — the Admin Panel shows the connection. */
   function setConn(kind, msg = '') {
     state.conn = kind; state.connMsg = msg;
-    const pending = queue.all().length;
     $$('[data-conn-dot]').forEach(d => { d.className = 'dot ' + (kind === 'ok' ? 'ok' : kind === 'err' ? 'err' : kind === 'checking' ? '' : 'off'); });
-    $('#connText').textContent = { ok: 'Sheet connected', none: 'Sheet not connected', offline: 'Offline', err: 'Connection problem', checking: 'Checking…' }[kind] || '';
-
-    let text = '';
-    if (kind === 'none') text = 'Google Sheet not connected — tap here to connect';
-    else if (kind === 'offline') text = pending ? `Offline — ${pending} entr${pending === 1 ? 'y' : 'ies'} saved on this phone` : 'Offline — entries will be saved on this phone';
-    else if (kind === 'err') text = 'Sheet connection problem — tap to check';
-    else if (pending) text = `${pending} entr${pending === 1 ? 'y' : 'ies'} waiting to upload — tap to upload`;
-    const note = $('#connNote');
-    note.hidden = !text;
-    $('#connNoteText').textContent = text;
-    note.title = msg || text;
     renderLive();
   }
 
@@ -283,7 +274,7 @@
     }
     queue.set(remain);
     syncing = false;
-    if (done) { toast(`${done} saved entr${done === 1 ? 'y' : 'ies'} uploaded to Google Sheet`); if (!silent) loadSummary(); }
+    if (done) { toast(`✔ ${done} entr${done === 1 ? 'y' : 'ies'} saved on this phone uploaded`); if (!silent) loadSummary(); }
     if (remain.length && !silent) toast(`${remain.length} entr${remain.length === 1 ? 'y' : 'ies'} still waiting to upload`, 'err');
     renderQueueBox(); setConn(state.conn, state.connMsg);
     return done;
@@ -372,8 +363,45 @@
   });
   document.addEventListener('click', e => { if (!vList.hidden && !vBox.contains(e.target)) vClose(); });
 
+  /* ----- Driver Name comes with the vehicle number -----
+     = the driver of this vehicle's last job card (from the sheet, or saved on this phone).
+     No driver known → staff type it (optional); next time it comes by itself. */
+  const driverMemo = {
+    all() { return LS.get('vdrivers', {}); },
+    set(vk, name) {
+      name = String(name || '').trim(); if (!vk || !name) return;
+      const m = this.all(); m[vk] = { n: name, t: Date.now() }; LS.set('vdrivers', m);
+    }
+  };
+  function knownDriver(vk) {
+    const v = vehicleMap().get(vk), local = driverMemo.all()[vk];
+    const fromSheet = v && v.driver ? String(v.driver).trim() : '';
+    const sheetTime = state.updatedAt ? state.updatedAt.getTime() : 0;
+    if (local && local.n && (!fromSheet || local.t > sheetTime)) return local.n;   // saved here after the last sheet update
+    return fromSheet || (local && local.n) || '';
+  }
+  function fillDriver() {
+    const f = sEl.driver, note = $('#driverNote'), vk = vehicleKey(vInput.value);
+    const clearAuto = () => { if (f.dataset.auto) { f.value = ''; delete f.dataset.auto; } };
+    if (!state.vSet.has(vk)) { clearAuto(); note.hidden = true; return; }
+    if (f.value.trim() && !f.dataset.auto) { note.hidden = true; return; }        // typed by hand → leave it
+    const name = knownDriver(vk);
+    note.hidden = false;
+    if (name) {
+      f.value = name; f.dataset.auto = '1';
+      note.className = 'note ok';
+      note.innerHTML = 'Driver of this vehicle\'s last job card <span class="hi">(पिछला ड्राइवर)</span>. Different driver? Just type the new name.';
+    } else {
+      clearAuto();
+      note.className = 'note info';
+      note.innerHTML = 'No driver saved for this vehicle yet — type the name <span class="hi">(नाम खुद लिखें)</span>.';
+    }
+  }
+  sEl.driver.addEventListener('input', () => { delete sEl.driver.dataset.auto; $('#driverNote').hidden = true; });
+
   function vehicleChanged() {
     const k = vehicleKey(vInput.value), note = $('#vehicleNote');
+    fillDriver();
     if (!state.vSet.has(k)) { note.hidden = true; return; }
     const v = vehicleMap().get(k);
     if (!v) {
@@ -381,7 +409,6 @@
       note.textContent = 'No earlier job card for this vehicle.';
       return;
     }
-    if (!sEl.driver.value && v.driver) sEl.driver.value = v.driver;
     note.hidden = false;
     if (v.openJobs) {
       const open = v.open || [];
@@ -433,17 +460,25 @@
       .concat(queue.all().filter(q => q.action === 'add' && q.type === 'service').map(q => bumpSerial(q.data && q.data.jobNo)));
     return c.filter(Boolean).sort((a, b) => serialNum(b) - serialNum(a))[0] || '';
   }
+  // Sr. No. is always automatic: shown here, and the sheet gives the next free number when the
+  // job card is saved. Only the very first job card (no number in the sheet yet) is typed by hand.
   function fillJobNo(force) {
-    const f = sEl.jobNo, note = $('#jobNoNote');
-    if (!force && f.value && !f.dataset.auto) return;          // typed by hand → leave it
+    const f = sEl.jobNo, note = $('#jobNoNote'), box = $('#jobNoBox');
+    if (!force && f.value && !f.dataset.auto && !f.readOnly) return;      // first number being typed → leave it
     const n = nextSerial();
-    if (n) { f.value = n; f.dataset.auto = '1'; f.readOnly = true; note.hidden = false; note.innerHTML = 'Auto number · next after the last job card. <button type="button" class="link" id="jobNoEdit">Change</button>'; }
-    else { if (f.dataset.auto) f.value = ''; delete f.dataset.auto; f.readOnly = false; note.hidden = false; note.textContent = 'First job card: type its number. Next ones will come automatically.'; }
+    note.hidden = false;
+    if (n) {
+      f.value = n; f.dataset.auto = '1'; f.readOnly = true; box.classList.remove('manual'); f.placeholder = 'Auto';
+      note.innerHTML = 'Comes automatically — next after the last job card <span class="hi">(अपने आप आता है)</span>';
+    } else if (state.summary && !S().nextJobNo) {                        // sheet has no numbered job card yet
+      if (f.dataset.auto) f.value = '';
+      delete f.dataset.auto; f.readOnly = false; box.classList.add('manual'); f.placeholder = 'e.g. 001';
+      note.innerHTML = 'First job card: type its number <span class="hi">(पहला नंबर लिखें)</span>. Next ones will come automatically.';
+    } else {                                                              // not known yet (no internet) → the sheet gives it
+      f.value = ''; delete f.dataset.auto; f.readOnly = true; box.classList.remove('manual'); f.placeholder = 'Auto';
+      note.innerHTML = 'Given automatically when the job card is saved <span class="hi">(सेव होने पर अपने आप)</span>';
+    }
   }
-  document.addEventListener('click', e => {
-    if (!e.target.closest('#jobNoEdit')) return;
-    const f = sEl.jobNo; f.readOnly = false; delete f.dataset.auto; $('#jobNoNote').hidden = true; f.focus(); f.select();
-  });
   $$('input[name="loading"]', sForm).forEach(r => r.addEventListener('change', () => markBad(r, false)));
   sEl.openDate.addEventListener('change', datesChanged);
   sEl.closeDate.addEventListener('change', () => { delete sEl.closeDate.dataset.auto; datesChanged(); });
@@ -451,8 +486,8 @@
   function resetServiceForm() {
     sForm.reset();
     sEl.openDate.value = todayISO();
-    delete sEl.closeDate.dataset.auto;
-    $('#vehicleNote').hidden = true; $('#daysNote').hidden = true;
+    delete sEl.closeDate.dataset.auto; delete sEl.driver.dataset.auto;
+    $('#vehicleNote').hidden = true; $('#daysNote').hidden = true; $('#driverNote').hidden = true;
     $$('.bad', sForm).forEach(f => f.classList.remove('bad'));
     vClose();
     fillJobNo(true);
@@ -469,8 +504,10 @@
     markBad(sEl.loading[0], !sEl.loading.value);
     markBad(sEl.location, !sEl.location.value.trim());
     markBad(sEl.status[0], !sEl.status.value);
-    // every field is required; the close date only when the job is Completed
-    ['jobNo', 'driver', 'location', 'issue', 'handledBy', 'remarks'].forEach(n => markBad(sEl[n], !sEl[n].value.trim()));
+    // required: everything except Driver Name (optional) · the close date only when the job is Completed
+    // · Sr. No. is automatic (typed only for the very first job card)
+    ['location', 'issue', 'handledBy', 'remarks'].forEach(n => markBad(sEl[n], !sEl[n].value.trim()));
+    markBad(sEl.jobNo, !sEl.jobNo.readOnly && !sEl.jobNo.value.trim());
     markBad(sEl.odometer, sEl.odometer.value === '' || !(num(sEl.odometer.value) >= 0));
     markBad(sEl.closeDate, sEl.status.value === 'Completed' &&
       (!sEl.closeDate.value || !!(sEl.openDate.value && sEl.closeDate.value < sEl.openDate.value)));
@@ -483,6 +520,7 @@
       issue: d.issue, closeDate: d.closeDate, handledBy: d.handledBy, remarks: d.remarks
     };
     recent.add('drivers', d.driver); recent.add('locations', d.location); recent.add('handlers', d.handledBy);
+    driverMemo.set(vk, d.driver);                       // next time this vehicle brings this driver
     if (await submitEntry('service', data, $('.btn-main', sForm))) { if (data.jobNo) state.lastJobNo = data.jobNo; resetServiceForm(); afterData(); }
   });
   sForm.addEventListener('input', e => { if (e.target.type !== 'radio' && e.target.value) markBad(e.target, false); });
@@ -680,7 +718,7 @@
     }).join('');
     const at = state.updatedAt;
     $('#liveUpd').textContent = state.conn === 'ok' && at ? 'Updated ' + clock(at)
-      : state.conn === 'offline' ? 'Offline — showing last saved list' : state.conn === 'checking' ? 'Updating…' : 'Not updated — check the sheet connection';
+      : at ? 'Last updated ' + clock(at) : 'Updating…';
   }
   const liveFab = $('#liveFab'), livePanel = $('#livePanel'), liveQ = $('#liveQ');
   let liveTimer = null;
@@ -717,17 +755,17 @@
   $('#successAgain').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
   const setForm = $('#settingsForm');
+  // No settings button on the staff screen (the Admin Panel shows the connection).
+  // For support only: open the staff link with #settings at the end.
   function openSettings() {
+    const fixed = !!CFG.SCRIPT_URL;                 // link comes from js/config.js
     setForm.elements.url.value = api.url();
+    setForm.elements.url.readOnly = fixed;
+    $('.btn-main', setForm).hidden = fixed;
     $('#testResult').hidden = true;
     renderQueueBox();
     openModal($('#settingsModal'));
   }
-  $('#settingsBtn').addEventListener('click', openSettings);
-  $('#settingsTop').addEventListener('click', openSettings);
-  $('#connNote').addEventListener('click', () => {
-    if (state.conn === 'ok' && queue.all().length) syncQueue(false); else openSettings();
-  });
   document.addEventListener('click', e => { if (e.target.closest('[data-open-settings]')) openSettings(); });
 
   const validUrl = u => /^https:\/\/script\.google(usercontent)?\.com\/.+/i.test(u);
@@ -770,6 +808,7 @@
      ========================================================= */
   const ALIAS = { '': 'service', service: 'service', job: 'service', parts: 'parts', inventory: 'parts' };
   function route() {
+    if (location.hash === '#settings') setTimeout(openSettings, 0);     // support only (no button on screen)
     const view = ALIAS[location.hash.slice(1)] || 'service';
     document.body.dataset.view = view;
     $$('.seg-tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view === view));
@@ -803,13 +842,13 @@
   /* =========================================================
      Init
      ========================================================= */
-  try { localStorage.removeItem('dg_key'); } catch (e) { /* old Access Key, no longer used */ }
+  try { localStorage.removeItem('dg_key'); if (CFG.SCRIPT_URL) localStorage.removeItem('dg_url'); } catch (e) { /* old Access Key / old saved link, no longer used */ }
   hydrateIcons();
   buildVehicles();
   resetServiceForm();
   resetInvForm();
   document.addEventListener('wheel', e => { const a = document.activeElement; if (a && a.type === 'number' && e.target === a) a.blur(); }, { passive: true });
-  window.addEventListener('online', () => { toast('Back online'); loadSummary(); });
+  window.addEventListener('online', () => loadSummary());
   window.addEventListener('offline', () => setConn('offline', 'No internet'));
 
   setConn(api.url() ? 'checking' : 'none');

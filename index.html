@@ -27,9 +27,6 @@
         <small id="hdrSub">Vehicle Service · Job Card</small>
       </div>
       <button class="hdr-btn install" id="installBtn" type="button" hidden><i data-icon="download"></i><span>Install App</span></button>
-      <button class="hdr-btn" id="settingsTop" type="button" aria-label="Settings" title="Settings">
-        <i data-icon="sliders"></i><span class="dot" data-conn-dot></span>
-      </button>
     </div>
     <div class="hazard" aria-hidden="true"></div>
   </header>
@@ -40,9 +37,6 @@
       <button class="seg-tab" role="tab" data-view="parts" aria-selected="false"><i data-icon="package"></i><span>Parts</span></button>
     </nav>
 
-    <!-- shows only when the Google Sheet is not connected / offline -->
-    <button class="notice" id="connNote" type="button" hidden><i data-icon="cloudOff"></i><span id="connNoteText"></span><i data-icon="chevron"></i></button>
-
     <!-- ===================== SERVICE (job card) ===================== -->
     <section class="panel" id="servicePanel" role="tabpanel">
       <form class="card" id="serviceForm" novalidate autocomplete="off">
@@ -50,7 +44,7 @@
           <span class="ch-ic"><i data-icon="wrench"></i></span>
           <div>
             <h1>Daman Vehicle Service Form</h1>
-            <p>सर्विस जॉब कार्ड · All fields are required <span class="hi">(सभी जानकारी ज़रूरी है)</span></p>
+            <p>सर्विस जॉब कार्ड · Fields with <span class="req">*</span> are required <span class="hi">(* वाली जानकारी ज़रूरी है)</span></p>
           </div>
         </div>
 
@@ -58,10 +52,13 @@
         <div class="sec"><span>1</span>Job Details <em class="hi">(जॉब विवरण)</em></div>
         <div class="grid">
           <div class="field">
-            <label class="lbl" for="sJobNo">Job Card Serial No <span class="hi">(जॉब कार्ड नंबर)</span> <span class="req">*</span></label>
-            <input class="inp" id="sJobNo" name="jobNo" placeholder="e.g. 1025" maxlength="30">
+            <label class="lbl" for="sJobNo">Job Card Sr. No. <span class="hi">(क्रम संख्या)</span></label>
+            <div class="auto-wrap" id="jobNoBox">
+              <input class="inp" id="sJobNo" name="jobNo" placeholder="Auto" maxlength="30" readonly>
+              <span class="auto-tag" aria-hidden="true">AUTO</span>
+            </div>
             <p class="note info" id="jobNoNote" hidden></p>
-            <p class="err">Enter the Job Card Serial No</p>
+            <p class="err">Type the first job card number</p>
           </div>
           <div class="field">
             <label class="lbl" for="sOpen">Job Open Date <span class="hi">(जॉब खुलने की तारीख)</span> <span class="req">*</span></label>
@@ -90,9 +87,9 @@
             <p class="err" id="vehicleErr">Choose a vehicle from the list</p>
           </div>
           <div class="field">
-            <label class="lbl" for="sDriver">Driver Name <span class="hi">(ड्राइवर का नाम)</span> <span class="req">*</span></label>
-            <input class="inp" id="sDriver" name="driver" list="dlDrivers" placeholder="Driver's name">
-            <p class="err">Enter the driver name</p>
+            <label class="lbl" for="sDriver">Driver Name <span class="hi">(ड्राइवर का नाम)</span></label>
+            <input class="inp" id="sDriver" name="driver" list="dlDrivers" placeholder="Comes with the vehicle no. — or type it">
+            <p class="note" id="driverNote" hidden></p>
           </div>
           <div class="field">
             <span class="lbl" id="lblLoading">Loading Status <span class="hi">(लोडिंग स्थिति)</span> <span class="req">*</span></span>
@@ -277,7 +274,6 @@
 
     <footer class="foot">
       <div class="foot-row">
-        <button type="button" class="foot-btn" id="settingsBtn"><span class="dot" data-conn-dot></span><span id="connText">Checking…</span><span class="sep">·</span>Settings</button>
         <button type="button" class="foot-btn" id="installFoot"><i data-icon="download"></i>Install App</button>
       </div>
       <small>© Daman Group · damangroup.in</small>
