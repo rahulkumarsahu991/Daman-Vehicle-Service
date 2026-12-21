@@ -1,13 +1,13 @@
 /* Daman Vehicle Service — offline support for the staff app and the admin panel.
    Pages, styles and scripts come from the network when online (so updates show
    at once) and from this cache when offline. Google Sheet calls are never cached. */
-const CACHE = 'daman-app-v6';
+const CACHE = 'daman-app-v7';
 // only the staff app is stored up front; Admin Panel pages are kept only after the admin opens them
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './css/style.css', './js/app.js', './js/config.js',
-  './assets/logo.png', './assets/favicon.png', './assets/workshop-pattern.svg',
-  './assets/icon-192.png', './assets/icon-512.png'
+  './assets/brand-logo.png', './assets/app-favicon.png', './assets/workshop-pattern.svg',
+  './assets/app-192.png', './assets/app-512.png'
 ];
 
 self.addEventListener('install', e => {
