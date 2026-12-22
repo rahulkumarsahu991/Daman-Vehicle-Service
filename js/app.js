@@ -336,7 +336,7 @@
   function vPick(k) {
     vInput.value = k; vClose(); markBad(vInput, false); vehicleChanged();
   }
-  vInput.addEventListener('focus', vOpen);
+  vInput.addEventListener('focus', () => { vOpen(); attendance.load(); });
   vInput.addEventListener('click', () => { if (vList.hidden) vOpen(); });
   vInput.addEventListener('input', () => { vAct = vInput.value.trim() ? 0 : -1; markBad(vInput, false); vOpen(); vehicleChanged(); });
   vInput.addEventListener('keydown', e => {
@@ -364,8 +364,27 @@
   document.addEventListener('click', e => { if (!vList.hidden && !vBox.contains(e.target)) vClose(); });
 
   /* ----- Driver Name comes with the vehicle number -----
-     = the driver of this vehicle's last job card (from the sheet, or saved on this phone).
-     No driver known → staff type it (optional); next time it comes by itself. */
+     1) today's driver from the Attendance sheet. The whole day's list is loaded when the app opens
+        and kept on the phone, so the name appears the moment a vehicle is chosen.
+     2) not in today's attendance → the driver of this vehicle's last job card.
+     3) nobody known → staff type it (optional). */
+  const attendance = {
+    KEEP: 3 * 60 * 1000, data: LS.get('attendance', null), next: 0, busy: false,
+    today() { return this.data && this.data.date === todayISO() && this.data.found ? this.data.drivers || {} : null; },
+    async load() {
+      if (!api.url() || this.busy || (Date.now() < this.next && (!this.data || this.data.date === todayISO()))) return;
+      this.busy = true;
+      try {
+        const d = await api.call('drivers', {}, { timeout: 25000 });
+        this.data = { date: d.date, found: d.found, drivers: d.drivers }; LS.set('attendance', this.data);
+        this.next = Date.now() + this.KEEP;
+      } catch (e) {
+        this.next = Date.now() + (e.network ? 15000 : this.KEEP);      // the form works without it
+      } finally { this.busy = false; fillDriver(); }
+    }
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) attendance.load(); });
+  window.addEventListener('online', () => attendance.load());
   const driverMemo = {
     all() { return LS.get('vdrivers', {}); },
     set(vk, name) {
@@ -385,18 +404,47 @@
     const clearAuto = () => { if (f.dataset.auto) { f.value = ''; delete f.dataset.auto; } };
     if (!state.vSet.has(vk)) { clearAuto(); note.hidden = true; return; }
     if (f.value.trim() && !f.dataset.auto) { note.hidden = true; return; }        // typed by hand → leave it
-    const name = knownDriver(vk);
+    const day = attendance.today(), names = (day && day[vk]) || [];
     note.hidden = false;
-    if (name) {
+    if (names.length > 1) {                                  // two drivers on this vehicle today → staff tap the right one
+      if (!names.includes(f.value)) clearAuto();
+      note.className = 'note warn';
+      note.innerHTML = `${names.length} drivers in today's Attendance — tap the right one <span class="hi">(सही ड्राइवर चुनें)</span>` +
+        '<span class="quick">' + names.map(n => `<button type="button" data-driver="${esc(n)}" class="${f.value === n ? 'on' : ''}">${esc(n)}</button>`).join('') + '</span>';
+      return;
+    }
+    if (names.length) {
+      f.value = names[0]; f.dataset.auto = '1';
+      note.className = 'note ok';
+      note.innerHTML = 'Today\'s driver from Attendance <span class="hi">(आज का ड्राइवर)</span>. Different driver? Just type the new name.';
+      return;
+    }
+    if (attendance.busy) {                                   // a fresh list is on its way
+      clearAuto();
+      note.className = 'note info';
+      note.innerHTML = 'Getting today\'s driver… <span class="hi">(आज का ड्राइवर ला रहे हैं)</span>';
+      return;
+    }
+    const name = knownDriver(vk);
+    if (name && day) {
+      f.value = name; f.dataset.auto = '1';
+      note.className = 'note warn';
+      note.innerHTML = 'Not in today\'s Attendance. This is the driver of the last job card <span class="hi">(पिछला ड्राइवर)</span> — please check.';
+    } else if (name) {
       f.value = name; f.dataset.auto = '1';
       note.className = 'note ok';
       note.innerHTML = 'Driver of this vehicle\'s last job card <span class="hi">(पिछला ड्राइवर)</span>. Different driver? Just type the new name.';
     } else {
       clearAuto();
       note.className = 'note info';
-      note.innerHTML = 'No driver saved for this vehicle yet — type the name <span class="hi">(नाम खुद लिखें)</span>.';
+      note.innerHTML = `${day ? 'Not in today\'s Attendance' : 'No driver saved for this vehicle yet'} — type the name <span class="hi">(नाम खुद लिखें)</span>.`;
     }
   }
+  $('#driverNote').addEventListener('click', e => {
+    const b = e.target.closest('[data-driver]'); if (!b) return;
+    sEl.driver.value = b.dataset.driver; sEl.driver.dataset.auto = '1';
+    fillDriver();
+  });
   sEl.driver.addEventListener('input', () => { delete sEl.driver.dataset.auto; $('#driverNote').hidden = true; });
 
   function vehicleChanged() {
@@ -868,6 +916,7 @@
   setConn(api.url() ? 'checking' : 'none');
   afterData();
   route();
+  attendance.load();
   loadSummary();
   setInterval(() => { if (!document.hidden && api.url()) loadSummary(); }, 5 * 60 * 1000);
 })();
