@@ -727,6 +727,7 @@
   function openLive(open) {
     livePanel.hidden = !open;
     liveBtns.forEach(b => { b.setAttribute('aria-expanded', open); b.classList.toggle('on', open); });
+    document.body.classList.toggle('live-open', open);   // phones: Live Status becomes the chosen menu button
     clearInterval(liveTimer);
     if (!open) return;
     renderLive();

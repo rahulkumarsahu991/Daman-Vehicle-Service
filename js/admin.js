@@ -288,8 +288,8 @@
   /* =========================================================
      Charts (dataviz palette: slot 1 blue, slot 2 orange …)
      ========================================================= */
-  // light-surface steps of the slots (charts sit on white cards)
-  const C = { blue: '#257de0', orange: '#f47230', aqua: '#00b894', violet: '#6a4ce2' };
+  // dark-surface steps of the slots (charts sit on the dark green glass)
+  const C = { blue: '#338ced', orange: '#e76624', aqua: '#00a888', violet: '#9887ef' };
 
   function lastMonths(n) {
     const [y, m] = today().split('-').map(Number); const out = [];
