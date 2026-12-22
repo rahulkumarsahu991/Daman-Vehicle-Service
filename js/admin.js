@@ -575,7 +575,7 @@
     $('#jSum').innerHTML = `<span><b>${fmtN(rows.length)}</b> job cards</span><span><b>${fmtN(open)}</b> in progress</span><span><b>${fmtN(rows.length - open)}</b> completed</span><span><b>${fmtN(new Set(rows.map(r => r.vehicleNo)).size)}</b> vehicles</span>`;
     table($('#jTable'), JOB_COLS, rows, st.jobs, {
       rowCls: r => r.status === 'Completed' ? 'done' : 'prog', rowKey: r => r.id || ('#' + r._i), onRow: openJob,
-      moreEl: $('#jMore'), rerender: renderJobs, empty: 'No job cards match these filters.'
+      moreEl: $('#jMore'), rerender: renderJobs, empty: D().jobs.length ? 'No job cards match these filters.' : 'No job cards yet — entries from the Staff App will show here.'
     });
   }
   let qTimer;
@@ -613,7 +613,7 @@
     $('#mSum').innerHTML = `<span><b>${fmtN(rows.length)}</b> entries</span><span><b>${fmtN(ins.length)}</b> stock in</span><span><b>${fmtN(outs.length)}</b> stock out</span><span class="muted">Tap an entry to delete it</span>`;
     table($('#mTable'), MOVE_COLS, rows, f, {
       rowCls: r => r.txn === 'STOCK OUT' ? 'out' : 'in', rowKey: r => r.id || ('#' + r._i), onRow: openMoveDelete,
-      moreEl: $('#mMore'), rerender: renderMoves, empty: 'No part entries match these filters.'
+      moreEl: $('#mMore'), rerender: renderMoves, empty: D().moves.length ? 'No part entries match these filters.' : 'No part entries yet — Stock In / Out from the Staff App will show here.'
     });
   }
   onSearch($('#mSearch'), st.moves, renderMoves);
@@ -648,7 +648,7 @@
     table($('#sTable'), STOCK_COLS, rows, f, {
       rowCls: r => r.status === 'OK' ? 'ok' : r.status === 'LOW' ? 'low' : 'zero', rowKey: r => r.partName,
       onRow: name => { st.moves.q = name; st.moves.type = ''; st.moves.month = ''; $('#mSearch').value = name; $('#mMonth').value = ''; setChips($('#mType'), ''); location.hash = 'parts'; },
-      rerender: renderStock, empty: 'No parts match these filters.'
+      rerender: renderStock, empty: D().stock.length ? 'No parts match these filters.' : 'No parts yet — the stock list fills itself from Stock In entries.'
     });
   }
   onSearch($('#sSearch'), st.stock, renderStock);
@@ -723,7 +723,7 @@
         <div class="top">${plate(x.v)}${pill}</div>
         <div class="vs"><div><b>${x.jobs.length}</b><small>Job cards</small></div><div><b>${x.parts.length}</b><small>Parts given</small></div><div><b>${x.partsValue ? inr0(x.partsValue) : '—'}</b><small>Parts ₹</small></div></div>
         <p>${x.last ? `Last job ${fmtDate(x.last)}` : 'No service yet'}${x.km ? ' · ' + fmtN(x.km) + ' km' : ''}${x.driver ? ' · ' + esc(x.driver) : ''}</p></div>`;
-    }).join('') : '<div class="panel t-empty">No vehicles match.</div>';
+    }).join('') : `<div class="panel t-empty">${D().jobs.length || D().moves.length || f.f !== 'jobs' ? 'No vehicles match.' : 'No job cards yet — vehicles show here after their first job card. Tap <b>Full fleet</b> to see every vehicle.'}</div>`;
   }
   $('#vGrid').addEventListener('click', e => { const c = e.target.closest('[data-veh]'); if (c) openVehicle(c.dataset.veh); });
   $('#vGrid').addEventListener('keydown', e => { const c = e.target.closest('[data-veh]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openVehicle(c.dataset.veh); } });

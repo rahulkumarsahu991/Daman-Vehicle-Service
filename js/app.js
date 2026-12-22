@@ -846,6 +846,17 @@
      Init
      ========================================================= */
   try { localStorage.removeItem('dg_key'); if (CFG.SCRIPT_URL) localStorage.removeItem('dg_url'); } catch (e) { /* old Access Key / old saved link, no longer used */ }
+  // One-time fresh start for the customer handover (22 Dec 2026): this phone forgets what was saved
+  // while testing: remembered driver names and typed names, the old copy of the sheet, and any test
+  // entry still waiting to upload. Entries saved after the handover time are kept.
+  try {
+    if (localStorage.getItem('dg_fresh') !== '2026-12-22') {
+      const HANDOVER = '2026-12-22T03:30:00.000Z';
+      Object.keys(localStorage).filter(k => k === 'dg_summary' || k === 'dg_vdrivers' || k.indexOf('dg_recent_') === 0).forEach(k => localStorage.removeItem(k));
+      queue.set(queue.all().filter(q => q && q.savedAt && q.savedAt > HANDOVER));
+      localStorage.setItem('dg_fresh', '2026-12-22');
+    }
+  } catch (e) { /* storage blocked: nothing saved on this phone anyway */ }
   hydrateIcons();
   buildVehicles();
   resetServiceForm();
