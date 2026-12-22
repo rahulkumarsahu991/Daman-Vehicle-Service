@@ -286,7 +286,7 @@
           <div class="field"><label class="lbl" for="eLoc">Location (Work location)</label><input class="inp" id="eLoc" name="location"></div>
           <div class="field"><label class="lbl" for="eStatus">Job Status</label><select class="inp" id="eStatus" name="status"><option>Progress</option><option>Completed</option></select></div>
           <div class="field full"><label class="lbl" for="eIssue">Actual Issue</label><textarea class="inp" id="eIssue" name="issue" rows="2"></textarea></div>
-          <div class="field"><label class="lbl" for="eClose">Job Close Date</label><input class="inp" id="eClose" name="closeDate" type="date"></div>
+          <div class="field"><label class="lbl" for="eClose">Job Close Date</label><input class="inp" id="eClose" name="closeDate" type="date"><small class="f-hint" id="closeHint" hidden>Opens when Job Status is Completed</small></div>
           <div class="field"><label class="lbl" for="eBy">Issue Handled By</label><input class="inp" id="eBy" name="handledBy"></div>
           <div class="field full"><label class="lbl" for="eRemark">Remark</label><textarea class="inp" id="eRemark" name="remarks" rows="2"></textarea></div>
         </div>
@@ -294,6 +294,7 @@
         <div class="sheet-acts">
           <button type="button" class="btn btn-danger-ghost" id="jobDelete"><i data-icon="trash"></i><span>Delete Entry</span></button>
           <span class="acts-gap"></span>
+          <button type="button" class="btn btn-reopen" id="reopenJob" hidden><i data-icon="refresh"></i><span>Back to Progress</span></button>
           <button type="button" class="btn btn-done" id="quickDone"><i data-icon="check"></i><span>Mark Completed Today</span></button>
           <button type="submit" class="btn btn-main"><i data-icon="save"></i><span>Save Changes</span></button>
         </div>

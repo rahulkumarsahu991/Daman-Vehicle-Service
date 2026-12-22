@@ -144,6 +144,10 @@ select.inp option { background: #1f2e22; color: #f5f2e7; }   /* the open list on
 .btn-ghost { color: var(--ink); background: rgba(255, 255, 255, .08); border: 1.5px solid var(--field-b); }
 .btn-ghost:hover { border-color: var(--field-bh); background: rgba(255, 255, 255, .14); }
 .btn-done { color: #0b2a15; background: linear-gradient(135deg, #86efac, #4ade80 55%, #22c55e); box-shadow: 0 12px 22px -12px rgba(34, 197, 94, .7); }
+.btn-reopen { color: #1f1405; background: linear-gradient(135deg, #fde68a, #fbbf24 60%, #f59e0b); box-shadow: 0 12px 22px -12px rgba(251, 191, 36, .7); }
+.btn-reopen:hover { filter: brightness(1.05); }
+.inp:disabled { opacity: .6; border-style: dashed; cursor: not-allowed; }
+.f-hint { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); }
 .btn.sm { height: 48px; padding: 0 16px; font-size: 15px; border-radius: 12px; }
 .btn.wide { width: 100%; }
 

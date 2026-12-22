@@ -132,7 +132,11 @@
 
   function prepare(d) {
     const jobs = (d.jobs || []).map(j => Object.assign({}, j, { vehicleNo: vehicleKey(j.vehicleNo) }));
-    jobs.forEach((j, i) => { j._i = i; });
+    jobs.forEach((j, i) => {
+      j._i = i;
+      // a job in progress has no close date; one left behind in the sheet is ignored here and cleared on the next save
+      if (j.status === 'Progress' && j.closeDate) { j.closeDate = ''; j._oldClose = true; }
+    });
     const moves = (d.moves || []).map((m, i) => Object.assign({}, m, { _i: i, vehicleNo: vehicleKey(m.vehicleNo) }));
     return Object.assign({}, d, { jobs, moves, stock: d.stock || [], today: d.today || localToday() });
   }
@@ -776,7 +780,7 @@
     jobErr('');
     const canEdit = !!j.id;
     $$('input, select, textarea, button[type="submit"]', jForm).forEach(el => { el.disabled = !canEdit; });
-    $('#quickDone').hidden = !canEdit || j.status === 'Completed';
+    syncStatus();
     $('#jobDelete').hidden = !canEdit;
     openModal($('#jobModal'));
   }
@@ -841,10 +845,23 @@
       $('#delPass').select();
     } finally { btns.forEach(b => { b.disabled = false; }); }
   });
+  // the close date belongs to a completed job only; the buttons offer the other status (Completed <-> Progress)
+  function syncStatus() {
+    const j = st.editing, done = jForm.elements.status.value === 'Completed', close = jForm.elements.closeDate;
+    if (!done) close.value = '';
+    close.disabled = !j.id || !done;
+    $('#closeHint').hidden = done;
+    $('#quickDone').hidden = !j.id || j.status === 'Completed' || done;
+    $('#reopenJob').hidden = !j.id || j.status !== 'Completed' || !done;
+  }
   jForm.elements.status.addEventListener('change', e => {
-    if (e.target.value === 'Completed' && !jForm.elements.closeDate.value) jForm.elements.closeDate.value = localToday();
-    if (e.target.value === 'Progress') jForm.elements.closeDate.value = '';
-    $('#quickDone').hidden = e.target.value === 'Completed';
+    if (e.target.value === 'Completed' && !jForm.elements.closeDate.value) jForm.elements.closeDate.value = st.editing.closeDate || localToday();
+    syncStatus();
+  });
+  $('#reopenJob').addEventListener('click', () => {
+    jForm.elements.status.value = 'Progress';
+    syncStatus();
+    jForm.requestSubmit();
   });
   $('#quickDone').addEventListener('click', () => {
     jForm.elements.status.value = 'Completed';
@@ -861,20 +878,22 @@
     if (!v.vehicleNo) return jobErr('Vehicle No is required.');
     if (v.closeDate && v.closeDate < v.openDate) return jobErr('Job Close Date cannot be before the Job Open Date.');
     if (v.status === 'Completed' && !v.closeDate) return jobErr('A completed job needs a Job Close Date.');
-    if (v.status === 'Progress' && v.closeDate) return jobErr('A job in progress cannot have a close date. Clear the close date, or set Job Status to Completed.');
+    if (v.status === 'Progress') v.closeDate = '';
     if (v.odometer && !(num(v.odometer) >= 0)) return jobErr('Odometer must be a number.');
     const changes = {};
     EDIT_KEYS.forEach(k => { const old = j[k] == null ? '' : String(j[k]); if (old !== v[k]) changes[k] = v[k]; });
+    if ('status' in changes || j._oldClose) changes.closeDate = v.closeDate;   // status and close date always go to the sheet together
     if (!Object.keys(changes).length) { closeModals(); toast('No changes to save'); return; }
     jobErr('');
     const btns = $$('button', jForm); btns.forEach(b => { b.disabled = true; });
     try {
       await api.call('adminUpdate', { data: Object.assign({ id: j.id, clientId: uid() }, changes) });
       Object.assign(j, changes);
+      delete j._oldClose;
       if ('odometer' in changes) j.odometer = changes.odometer === '' ? '' : num(changes.odometer);
       hayCache.delete(j);
       closeModals();
-      toast(changes.status === 'Completed' ? 'Job marked Completed' : changes.status === 'Progress' ? 'Job reopened' : 'Job card updated');
+      toast(changes.status === 'Completed' ? 'Job marked Completed' : changes.status === 'Progress' ? 'Job is back in Progress' : 'Job card updated');
       buildFilters(); renderPage(st.page); updateChrome();
     } catch (err) {
       if (err.auth) { keyStore.clear(); closeModals(); showLogin(err.message); return; }
