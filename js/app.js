@@ -375,9 +375,13 @@
       if (!api.url() || this.busy || (Date.now() < this.next && (!this.data || this.data.date === todayISO()))) return;
       this.busy = true;
       try {
-        const d = await api.call('drivers', {}, { timeout: 25000 });
-        this.data = { date: d.date, found: d.found, drivers: d.drivers }; LS.set('attendance', this.data);
-        this.next = Date.now() + this.KEEP;
+        const keep = d => { this.data = { date: d.date, found: d.found, drivers: d.drivers }; LS.set('attendance', this.data); return d.old; };
+        let old = keep(await api.call('drivers'));
+        if (old) {                                             // today's earlier list came at once → use it, then get the newest
+          fillDriver();
+          old = keep(await api.call('drivers', { fresh: true }));
+        }
+        this.next = Date.now() + (old ? 20000 : this.KEEP);
       } catch (e) {
         this.next = Date.now() + (e.network ? 15000 : this.KEEP);      // the form works without it
       } finally { this.busy = false; fillDriver(); }
