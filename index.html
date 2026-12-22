@@ -88,7 +88,7 @@
           </div>
           <div class="field">
             <label class="lbl" for="sDriver">Driver Name <span class="hi">(ड्राइवर का नाम)</span></label>
-            <input class="inp" id="sDriver" name="driver" list="dlDrivers" placeholder="Comes with the vehicle no. — or type it">
+            <input class="inp" id="sDriver" name="driver" list="dlDrivers" placeholder="Auto — or type the name">
             <p class="note" id="driverNote" hidden></p>
           </div>
           <div class="field">
@@ -283,6 +283,7 @@
   <nav class="bnav" aria-label="Sections">
     <button class="seg-tab" data-view="service" aria-selected="true"><i data-icon="wrench"></i><span>Service</span></button>
     <button class="seg-tab" data-view="parts" aria-selected="false"><i data-icon="package"></i><span>Parts</span></button>
+    <button class="live-tab" id="liveTab" type="button" aria-label="Live Status — latest job cards" aria-expanded="false" aria-controls="livePanel"><span class="lt-ic"><i data-icon="bars"></i><span class="dot" data-conn-dot></span></span><span>Live Status</span></button>
   </nav>
 
   <!-- ===================== INSTALL (iPhone help) ===================== -->
@@ -375,11 +376,11 @@
     </div>
     <div class="live-body">
       <div class="live-stats">
-        <div class="ls prog"><b id="lsProg">0</b><small>In Progress</small><em>चालू</em></div>
+        <div class="ls prog"><b id="lsProg">0</b><small>Progress</small><em>चालू</em></div>
         <div class="ls done"><b id="lsDone">0</b><small>Completed</small><em>पूरा</em></div>
         <div class="ls tot"><b id="lsTotal">0</b><small>Total Jobs</small><em>कुल</em></div>
       </div>
-      <input class="inp live-q" id="liveQ" type="search" placeholder="Search vehicle / job no. (गाड़ी खोजें)" autocomplete="off" aria-label="Search vehicle or job number">
+      <input class="inp live-q" id="liveQ" type="search" placeholder="Vehicle / job no. (खोजें)" autocomplete="off" aria-label="Search vehicle or job number">
       <div class="live-list" id="liveList"></div>
       <div class="live-foot"><span class="dot" data-conn-dot></span><span id="liveUpd">—</span></div>
     </div>

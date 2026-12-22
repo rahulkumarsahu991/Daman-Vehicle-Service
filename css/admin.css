@@ -1,6 +1,6 @@
 /* =====================================================================
  * Daman Group — ADMIN PANEL
- * Ice blue page (#EAF0FA), white side menu and heading, white cards
+ * Ice blue page (#DDE6F5, a little deeper since 22 Dec 2026), white side menu and heading, white cards
  * with black text. Colours from the SERVICE logo (orange + navy);
  * cards stay simple — colour only on the small icon. Big, clear text.
  * Layout adjusts itself:  big screen = full sidebar · tablet = icon rail ·
@@ -13,7 +13,7 @@
   --ink: #101216;
   --ink-2: #2b2f38;
   --muted: #5f6675;
-  --line: #dde4f0;
+  --line: #d8e0ee;
   --line-2: #edf1f7;
   --field: #f5f6f8;
   --field-b: #cdd2db;
@@ -38,13 +38,13 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }   /* no html background: the body colour must spread to the page */
-body { margin: 0; min-height: 100vh; color: var(--ink); background: #eaf0fa; font: 400 15.5px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-height: 100vh; color: var(--ink); background: #dde6f5; font: 400 15.5px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
 /* ice blue workshop wall with a faint tool pattern */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
     url("../assets/workshop-pattern.svg") 0 0 / 220px 220px,
-    linear-gradient(180deg, #f0f4fc 0%, #eaf0fa 50%, #e3eaf7 100%);
+    linear-gradient(180deg, #e5ecf8 0%, #dde6f5 50%, #d4dff0 100%);
 }
 /* a very light touch of the logo colours */
 body::after {
@@ -253,7 +253,7 @@ body[data-page="parts"] #pg-parts, body[data-page="stock"] #pg-stock, body[data-
 .hb-row.click { cursor: pointer; } .hb-row.click:hover .l { color: var(--brand-t); }
 .split { display: flex; height: 20px; border-radius: 6px; overflow: hidden; gap: 2px; background: #fff; }
 .split div { height: 100%; }
-.split-legend { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 14.5px; color: var(--ink-2); }
+.split-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; margin-top: 10px; font-size: 14.5px; color: var(--ink-2); }
 .split-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .split-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .split-legend b { font-variant-numeric: tabular-nums; color: var(--ink); }
@@ -290,7 +290,7 @@ body[data-page="parts"] #pg-parts, body[data-page="stock"] #pg-stock, body[data-
 .table-card { color-scheme: light; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-sm); overflow: hidden; }
 .t-sum { padding: 13px 16px; font-size: 14.5px; color: var(--muted); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .t-sum b { color: var(--ink); }
-.t-sum.light { border: 0; padding: 0 4px 10px; }
+.t-sum.light { display: block; line-height: 1.5; border: 0; padding: 0 4px 10px; }   /* one sentence: keep it flowing */
 .t-wrap { overflow-x: auto; max-height: calc(100vh - 260px); }
 .tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
 .tbl th {
@@ -464,13 +464,16 @@ body[data-page="parts"] #pg-parts, body[data-page="stock"] #pg-stock, body[data-
   .kpi small { font-size: 14px; }
   .kpi svg.i { width: 38px; height: 38px; padding: 9px; border-radius: 11px; }
   .panel { padding: 16px 14px; }
+  .p-head { flex-wrap: wrap; row-gap: 8px; }   /* title on top, legend under it when there is no room */
+  .p-head h2 { line-height: 1.3; }
   .inp.sm { flex: 1 1 140px; min-width: 0; }
   .abnav {
-    --c: var(--brand); display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; position: fixed; z-index: 60; left: 0; right: 0; bottom: 0;
-    padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .96);
+    --c: var(--brand); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; position: fixed; z-index: 60; left: 0; right: 0; bottom: 0;
+    padding: 7px 6px calc(7px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .96);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); box-shadow: 0 -10px 24px -20px rgba(16, 18, 22, .4);
   }
-  .abnav a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 2px; border-radius: 13px; font-size: 12px; font-weight: 700; color: var(--nav-ink-2); text-decoration: none; }
+  .abnav a { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 7px 1px 6px; border-radius: 13px; font-size: 12px; font-weight: 700; color: var(--nav-ink-2); text-decoration: none; }
+  .abnav a span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .abnav a svg.i { width: 24px; height: 24px; color: var(--c); color: color-mix(in srgb, var(--c) 75%, #000); }
   .abnav a.on { color: #fff; background: #101216; }
   .abnav a.on svg.i { color: #fff; color: color-mix(in srgb, var(--c) 55%, #fff); }
@@ -486,10 +489,11 @@ body[data-page="parts"] #pg-parts, body[data-page="stock"] #pg-stock, body[data-
   .tbl tbody tr.prog { border-left: 6px solid var(--amber); } .tbl tbody tr.done { border-left: 6px solid var(--green); }
   .tbl tbody tr.in { border-left: 6px solid var(--blue); } .tbl tbody tr.out { border-left: 6px solid var(--pink); }
   .tbl tbody tr.low { border-left: 6px solid var(--amber); } .tbl tbody tr.zero { border-left: 6px solid var(--red); } .tbl tbody tr.ok { border-left: 6px solid var(--green); }
-  .tbl td { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border: 0; text-align: right; font-size: 15px; }
+  .tbl td { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border: 0; text-align: right; font-size: 15px; line-height: 1.4; }
+  .tbl tbody tr td + td { border-top: 1px solid var(--line-2); }   /* a thin line between the rows of a card */
   .tbl td::before { content: attr(data-label); color: var(--muted); font-size: 13px; font-weight: 700; text-align: left; flex-shrink: 0; }
   .tbl td.num { text-align: right; }
-  .tbl td.clip { max-width: none; }
+  .tbl td.clip { max-width: none; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; }   /* long text: label on top, text below */
   .tbl td.opt { display: none; }
   .tbl td:empty, .tbl td.blank { display: none; }
   .fgrid { grid-template-columns: 1fr; }
@@ -499,10 +503,31 @@ body[data-page="parts"] #pg-parts, body[data-page="stock"] #pg-stock, body[data-
   .sheet-acts .btn { flex: 1; }
   .vgrid { grid-template-columns: 1fr; }
 }
+/* small lists (Recent activity, Open jobs, Low stock): status and date go under the text, so the vehicle no. is not cut */
+@media (max-width: 520px) {
+  .mrow { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ic m" "ic r"; column-gap: 12px; row-gap: 5px; }
+  .mrow .ic { grid-area: ic; }
+  .mrow .m { grid-area: m; }
+  .mrow .m b { white-space: normal; line-height: 1.35; }   /* wrap instead of hiding the vehicle no. */
+  .mrow .r { grid-area: r; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; text-align: left; }
+  .mrow .r small { display: inline; }
+  .mrow .r:empty { display: none; }
+}
+@media (max-width: 380px) {
+  .abnav a { font-size: 11.5px; }
+}
 @media (max-width: 360px) {
   .tb-logo { width: 42px; height: 42px; }
   .tb-title h1 { font-size: 18px; }
   .conn b { font-size: 11.5px; }
+  .tb-title small .conn { max-width: 100%; min-width: 0; overflow: hidden; }   /* never runs into the buttons */
+  .conn b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 340px) {
+  .topbar { gap: 8px; padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .tb-logo { width: 38px; height: 38px; border-radius: 11px; }
+  .tb-btn { width: 40px; height: 40px; border-radius: 12px; }
+  .abnav a { font-size: 11px; }
 }
 @media (display-mode: standalone) { #installAdmin { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

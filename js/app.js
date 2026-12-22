@@ -720,20 +720,21 @@
     $('#liveUpd').textContent = state.conn === 'ok' && at ? 'Updated ' + clock(at)
       : at ? 'Last updated ' + clock(at) : 'Updating…';
   }
-  const liveFab = $('#liveFab'), livePanel = $('#livePanel'), liveQ = $('#liveQ');
+  // two buttons open it: the floating one (tablet / computer) and the bottom-menu one (phones)
+  const liveFab = $('#liveFab'), liveTab = $('#liveTab'), livePanel = $('#livePanel'), liveQ = $('#liveQ');
+  const liveBtns = [liveFab, liveTab].filter(Boolean);
   let liveTimer = null;
   function openLive(open) {
     livePanel.hidden = !open;
-    liveFab.setAttribute('aria-expanded', open);
-    liveFab.classList.toggle('on', open);
+    liveBtns.forEach(b => { b.setAttribute('aria-expanded', open); b.classList.toggle('on', open); });
     clearInterval(liveTimer);
     if (!open) return;
     renderLive();
     loadSummary();
     liveTimer = setInterval(() => { if (!document.hidden) loadSummary(); }, 30000);   // live: every 30 s while open
   }
-  liveFab.addEventListener('click', () => openLive(livePanel.hidden));
-  $('#liveClose').addEventListener('click', () => { openLive(false); liveFab.focus(); });
+  liveBtns.forEach(b => b.addEventListener('click', () => openLive(livePanel.hidden)));
+  $('#liveClose').addEventListener('click', () => { openLive(false); (liveBtns.find(b => b.getClientRects().length) || liveFab).focus(); });
   liveQ.addEventListener('input', renderLive);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !livePanel.hidden && $$('.modal').every(m => m.hidden)) openLive(false); });
 
@@ -817,6 +818,7 @@
     vClose();
   }
   $$('.seg-tab').forEach(t => t.addEventListener('click', () => {
+    if (!livePanel.hidden && liveTab && liveTab.getClientRects().length) openLive(false);   // phones: the panel covers the form
     if (location.hash.slice(1) === t.dataset.view) route(); else location.hash = t.dataset.view;
     window.scrollTo({ top: 0 });
   }));
