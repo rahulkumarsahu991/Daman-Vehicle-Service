@@ -188,13 +188,12 @@
     const opt = arr => uniq(arr).map(v => `<option value="${esc(v)}"></option>`).join('');
     const s = S();
     buildVehicles();
-    $('#dlVehicles').innerHTML = opt(state.vehicles);
     $('#dlDrivers').innerHTML = opt(recent.get('drivers').concat(s.drivers || []));
     $('#dlLocations').innerHTML = opt(recent.get('locations').concat(s.locations || []));
     $('#dlHandlers').innerHTML = opt(recent.get('handlers').concat(s.handlers || []));
     $('#dlParts').innerHTML = opt((s.stock || []).map(p => p.partName));
     $('#dlSuppliers').innerHTML = opt(recent.get('suppliers').concat(s.suppliers || []));
-    if (!vList.hidden) renderVList();
+    sPicker.refresh(); pPicker.refresh();
     vehicleChanged();
     fillJobNo(false);
     renderLive();
@@ -307,61 +306,65 @@
      ========================================================= */
   const sForm = $('#serviceForm');
   const sEl = sForm.elements;
-  const vInput = $('#sVehicle'), vList = $('#vehicleList'), vBox = $('#vehicleBox');
-  let vMatches = [], vAct = -1;
+  const vInput = $('#sVehicle'), pVehicle = $('#pVehicle');
 
-  /* ----- vehicle search box ----- */
-  function vOpen() { renderVList(); vList.hidden = false; vBox.classList.add('open'); vInput.setAttribute('aria-expanded', 'true'); }
-  function vClose() { vList.hidden = true; vBox.classList.remove('open'); vInput.setAttribute('aria-expanded', 'false'); vInput.removeAttribute('aria-activedescendant'); vAct = -1; }
-  function renderVList() {
-    const q = vehicleKey(vInput.value);
-    const all = state.vehicles;
-    const rank = k => (k === q ? 0 : k.endsWith(q) ? 1 : 2);
-    const m = q ? all.filter(k => k.includes(q)).sort((a, b) => rank(a) - rank(b)) : all.slice();
-    vMatches = m.slice(0, 80);
-    if (vAct >= vMatches.length) vAct = vMatches.length - 1;
-    const info = vehicleMap();
-    const hl = k => { if (!q) return esc(k); const i = k.indexOf(q); return esc(k.slice(0, i)) + '<mark>' + esc(q) + '</mark>' + esc(k.slice(i + q.length)); };
-    let html = `<li class="cnt" aria-hidden="true">${q ? `${m.length} match${m.length === 1 ? '' : 'es'}` : `${all.length} vehicles · type any part of the number`}</li>`;
-    if (!m.length) html += '<li class="none">No vehicle found — check the number</li>';
-    html += vMatches.map((k, i) => {
-      const v = info.get(k);
-      const sm = v ? (v.openJobs ? 'Job in progress' : v.lastDate ? 'Last job ' + fmtDate(v.lastDate) : '') : '';
-      return `<li role="option" id="vopt${i}" data-k="${esc(k)}" class="${i === vAct ? 'act' : ''}" aria-selected="${i === vAct}"><span>${hl(k)}</span>${sm ? `<small>${esc(sm)}</small>` : ''}</li>`;
-    }).join('');
-    if (m.length > vMatches.length) html += `<li class="cnt">+${m.length - vMatches.length} more — type more of the number</li>`;
-    vList.innerHTML = html;
-    if (vAct >= 0) vInput.setAttribute('aria-activedescendant', 'vopt' + vAct); else vInput.removeAttribute('aria-activedescendant');
-  }
-  function vPick(k) {
-    vInput.value = k; vClose(); markBad(vInput, false); vehicleChanged();
-  }
-  vInput.addEventListener('focus', () => { vOpen(); attendance.load(); });
-  vInput.addEventListener('click', () => { if (vList.hidden) vOpen(); });
-  vInput.addEventListener('input', () => { vAct = vInput.value.trim() ? 0 : -1; markBad(vInput, false); vOpen(); vehicleChanged(); });
-  vInput.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (vList.hidden) { vOpen(); return; }
-      vAct = Math.max(0, Math.min(vMatches.length - 1, vAct + (e.key === 'ArrowDown' ? 1 : -1)));
-      renderVList();
-      const a = $('li.act', vList); if (a) a.scrollIntoView({ block: 'nearest' });
-    } else if (e.key === 'Enter') {
-      if (!vList.hidden && vMatches[vAct]) { e.preventDefault(); vPick(vMatches[vAct]); }
-    } else if (e.key === 'Escape') {
-      if (!vList.hidden) { e.stopPropagation(); vClose(); }
-    } else if (e.key === 'Tab') {
-      if (!vList.hidden && vMatches.length === 1 && vInput.value.trim()) vPick(vMatches[0]); else vClose();
+  /* ----- vehicle search box (Service and Parts forms) ----- */
+  function vehiclePicker(input, list, box, { changed = () => {}, focused = () => {} } = {}) {
+    let matches = [], act = -1;
+    function open() { render(); list.hidden = false; box.classList.add('open'); input.setAttribute('aria-expanded', 'true'); }
+    function close() { list.hidden = true; box.classList.remove('open'); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); act = -1; }
+    function render() {
+      const q = vehicleKey(input.value);
+      const all = state.vehicles;
+      const rank = k => (k === q ? 0 : k.endsWith(q) ? 1 : 2);
+      const m = q ? all.filter(k => k.includes(q)).sort((a, b) => rank(a) - rank(b)) : all.slice();
+      matches = m.slice(0, 80);
+      if (act >= matches.length) act = matches.length - 1;
+      const info = vehicleMap();
+      const hl = k => { if (!q) return esc(k); const i = k.indexOf(q); return esc(k.slice(0, i)) + '<mark>' + esc(q) + '</mark>' + esc(k.slice(i + q.length)); };
+      let html = `<li class="cnt" aria-hidden="true">${q ? `${m.length} match${m.length === 1 ? '' : 'es'}` : `${all.length} vehicles · type any part of the number`}</li>`;
+      if (!m.length) html += '<li class="none">No vehicle found — check the number</li>';
+      html += matches.map((k, i) => {
+        const v = info.get(k);
+        const sm = v ? (v.openJobs ? 'Job in progress' : v.lastDate ? 'Last job ' + fmtDate(v.lastDate) : '') : '';
+        return `<li role="option" id="${list.id}-${i}" data-k="${esc(k)}" class="${i === act ? 'act' : ''}" aria-selected="${i === act}"><span>${hl(k)}</span>${sm ? `<small>${esc(sm)}</small>` : ''}</li>`;
+      }).join('');
+      if (m.length > matches.length) html += `<li class="cnt">+${m.length - matches.length} more — type more of the number</li>`;
+      list.innerHTML = html;
+      if (act >= 0) input.setAttribute('aria-activedescendant', `${list.id}-${act}`); else input.removeAttribute('aria-activedescendant');
     }
-  });
-  vList.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the box
-  vList.addEventListener('click', e => { const li = e.target.closest('li[data-k]'); if (li) vPick(li.dataset.k); });
-  vInput.addEventListener('blur', () => {
-    setTimeout(vClose, 120);
-    const k = vehicleKey(vInput.value);
-    if (state.vSet.has(k) && vInput.value !== k) { vInput.value = k; vehicleChanged(); }
-  });
-  document.addEventListener('click', e => { if (!vList.hidden && !vBox.contains(e.target)) vClose(); });
+    function pick(k) { input.value = k; close(); markBad(input, false); changed(); }
+    input.addEventListener('focus', () => { open(); focused(); });
+    input.addEventListener('click', () => { if (list.hidden) open(); });
+    input.addEventListener('input', () => { act = input.value.trim() ? 0 : -1; markBad(input, false); open(); changed(); });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (list.hidden) { open(); return; }
+        act = Math.max(0, Math.min(matches.length - 1, act + (e.key === 'ArrowDown' ? 1 : -1)));
+        render();
+        const a = $('li.act', list); if (a) a.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        if (!list.hidden && matches[act]) { e.preventDefault(); pick(matches[act]); }
+      } else if (e.key === 'Escape') {
+        if (!list.hidden) { e.stopPropagation(); close(); }
+      } else if (e.key === 'Tab') {
+        if (!list.hidden && matches.length === 1 && input.value.trim()) pick(matches[0]); else close();
+      }
+    });
+    list.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the box
+    list.addEventListener('click', e => { const li = e.target.closest('li[data-k]'); if (li) pick(li.dataset.k); });
+    input.addEventListener('blur', () => {
+      setTimeout(close, 120);
+      const k = vehicleKey(input.value);
+      if (state.vSet.has(k) && input.value !== k) { input.value = k; changed(); }
+    });
+    document.addEventListener('click', e => { if (!list.hidden && !box.contains(e.target)) close(); });
+    return { close, refresh() { if (!list.hidden) render(); } };
+  }
+  const vehicleErrText = k => (k ? 'This number is not in the vehicle list — choose it from the list' : 'Choose a vehicle from the list');
+  const sPicker = vehiclePicker(vInput, $('#vehicleList'), $('#vehicleBox'), { changed: () => vehicleChanged(), focused: () => attendance.load() });
+  const pPicker = vehiclePicker(pVehicle, $('#pVehicleList'), $('#pVehicleBox'));
 
   /* ----- Driver Name comes with the vehicle number -----
      1) today's driver from the Attendance sheet. The whole day's list is loaded when the app opens
@@ -541,16 +544,16 @@
     delete sEl.closeDate.dataset.auto; delete sEl.driver.dataset.auto;
     $('#vehicleNote').hidden = true; $('#daysNote').hidden = true; $('#driverNote').hidden = true;
     $$('.bad', sForm).forEach(f => f.classList.remove('bad'));
-    vClose();
+    sPicker.close();
     fillJobNo(true);
     syncCloseDate();
   }
 
   sForm.addEventListener('submit', async e => {
     e.preventDefault();
-    vClose();
+    sPicker.close();
     const vk = vehicleKey(vInput.value);
-    $('#vehicleErr').textContent = vk ? 'This number is not in the vehicle list — choose it from the list' : 'Choose a vehicle from the list';
+    $('#vehicleErr').textContent = vehicleErrText(vk);
     markBad(sEl.openDate, !sEl.openDate.value);
     markBad(vInput, !state.vSet.has(vk));
     markBad(sEl.loading[0], !sEl.loading.value);
@@ -638,10 +641,13 @@
 
   iForm.addEventListener('submit', async e => {
     e.preventDefault();
+    pPicker.close();
+    const vk = vehicleKey(pVehicle.value);          // Stock Out: required · Stock In: only if the part is for one vehicle
+    $('#pVehicleErr').textContent = vehicleErrText(vk);
+    markBad(pVehicle, vk ? !state.vSet.has(vk) : isOut());
     markBad(iEl.partName, !iEl.partName.value.trim());
     markBad(iEl.qty, !(num(iEl.qty.value) > 0));
     markBad(iEl.date, !iEl.date.value);
-    markBad(iEl.vehicleNo, isOut() && !vehicleKey(iEl.vehicleNo.value));
     if ($('.field.bad', iForm)) { toast('Please fill the marked fields', 'err'); firstBadFocus(iForm); return; }
 
     const p = stockMap().get(partKey(iEl.partName.value));
@@ -654,7 +660,7 @@
       txn: d.txn, date: d.date, partName: d.partName, partNo: d.partNo, category: d.category,
       qty: num(d.qty), unit: d.unit, rate: num(d.rate), amount: calcInv(),
       supplier: out ? '' : d.supplier, invoiceNo: out ? '' : d.invoiceNo,
-      vehicleNo: out ? vehicleKey(d.vehicleNo) : '', issuedTo: out ? d.issuedTo : '',
+      vehicleNo: vk, issuedTo: out ? d.issuedTo : '',
       rack: d.rack, minStock: d.minStock ? num(d.minStock) : '', remarks: d.remarks
     };
     if (out) recent.add('handlers', d.issuedTo); else recent.add('suppliers', d.supplier);
@@ -802,7 +808,7 @@
   function closeModal(m) {
     m.hidden = true;
     if (!$$('.modal').some(x => !x.hidden)) document.body.classList.remove('noscroll');
-    if (lastFocus && lastFocus.focus && lastFocus !== vInput) lastFocus.focus({ preventScroll: true });
+    if (lastFocus && lastFocus.focus && lastFocus !== vInput && lastFocus !== pVehicle) lastFocus.focus({ preventScroll: true });
   }
   $$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModal(m); }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.modal').forEach(m => { if (!m.hidden) closeModal(m); }); });
@@ -868,7 +874,7 @@
     $$('.seg-tab').forEach(t => t.setAttribute('aria-selected', t.dataset.view === view));
     document.title = { service: 'Vehicle Service', parts: 'Parts Stock' }[view] + ' · Daman Group';
     $('#hdrSub').textContent = { service: 'Vehicle Service · Job Card', parts: 'Parts Stock · In / Out' }[view];
-    vClose();
+    sPicker.close(); pPicker.close();
   }
   $$('.seg-tab').forEach(t => t.addEventListener('click', () => {
     if (!livePanel.hidden && liveTab && liveTab.getClientRects().length) openLive(false);   // phones: the panel covers the form

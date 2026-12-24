@@ -179,6 +179,19 @@
           <label class="tile out"><input type="radio" name="txn" value="STOCK OUT"><span><i data-icon="arrowUp"></i><b>Stock Out</b><small>माल गया</small></span></label>
         </div>
 
+        <!-- Stock In: optional · Stock Out: required -->
+        <div class="field">
+          <label class="lbl" for="pVehicle">Vehicle No <span class="hi">(गाड़ी नंबर)</span> <span class="req only-out">*</span></label>
+          <div class="vsel" id="pVehicleBox">
+            <span class="vsel-ic"><i data-icon="truck"></i></span>
+            <input class="inp" id="pVehicle" name="vehicleNo" placeholder="Search, e.g. 4411" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pVehicleList">
+            <i data-icon="chevDown" class="vsel-arrow"></i>
+            <ul class="vlist" id="pVehicleList" role="listbox" hidden></ul>
+          </div>
+          <p class="err" id="pVehicleErr">Choose a vehicle from the list</p>
+        </div>
+
         <div class="field">
           <label class="lbl" for="pName">Part Name <span class="hi">(पार्ट का नाम)</span> <span class="req">*</span></label>
           <input class="inp" id="pName" name="partName" list="dlParts" placeholder="e.g. Engine Oil 15W40">
@@ -217,11 +230,6 @@
             <input class="inp" id="pBill" name="invoiceNo" placeholder="Bill number">
           </div>
 
-          <div class="field only-out">
-            <label class="lbl" for="pVehicle">Vehicle No <span class="hi">(गाड़ी नंबर)</span> <span class="req">*</span></label>
-            <input class="inp upper" id="pVehicle" name="vehicleNo" list="dlVehicles" placeholder="CG08AK4411" autocapitalize="characters">
-            <p class="err">Enter the vehicle number</p>
-          </div>
           <div class="field only-out">
             <label class="lbl" for="pIssued">Given To <span class="hi">(किसको दिया)</span></label>
             <input class="inp" id="pIssued" name="issuedTo" list="dlHandlers" placeholder="Mechanic name">
@@ -389,7 +397,6 @@
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
-  <datalist id="dlVehicles"></datalist>
   <datalist id="dlDrivers"></datalist>
   <datalist id="dlLocations"></datalist>
   <datalist id="dlHandlers"></datalist>

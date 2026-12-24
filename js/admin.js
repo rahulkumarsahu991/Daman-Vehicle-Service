@@ -459,7 +459,7 @@
       const m = e.m, out = m.txn === 'STOCK OUT';
       return `<div class="mrow" data-goto="parts" style="--c:${out ? 'var(--pink)' : 'var(--blue)'}" tabindex="0" role="button">
         <span class="ic">${icon(out ? 'arrowUp' : 'arrowDown')}</span>
-        <span class="m"><b>${out ? 'Stock Out' : 'Stock In'} · ${esc(m.partName)}</b><small>${qtyFmt(m.qty)} ${esc(m.unit || '')}${out ? (m.vehicleNo ? ' → ' + esc(m.vehicleNo) : '') : (m.supplier ? ' from ' + esc(m.supplier) : '')}</small></span>
+        <span class="m"><b>${out ? 'Stock Out' : 'Stock In'} · ${esc(m.partName)}</b><small>${qtyFmt(m.qty)} ${esc(m.unit || '')}${out ? (m.vehicleNo ? ' → ' + esc(m.vehicleNo) : '') : (m.supplier ? ' from ' + esc(m.supplier) : '') + (m.vehicleNo ? ' for ' + esc(m.vehicleNo) : '')}</small></span>
         <span class="r">${m.amount ? inr0(m.amount) : ''}<small>${fmtDate(m.date)}</small></span></div>`;
     }).join('') : '<div class="empty-s">No entries yet. Entries from the Staff App appear here.</div>';
   }
@@ -599,7 +599,7 @@
     { k: 'qty', label: 'Qty', num: true, desc: true, cell: r => `<span class="${r.txn === 'STOCK OUT' ? 'qout' : 'qin'}">${r.txn === 'STOCK OUT' ? '−' : '+'}${qtyFmt(r.qty)}</span> ${esc(r.unit || '')}` },
     { k: 'rate', label: 'Rate', num: true, opt: true, desc: true, cell: r => r.rate ? inr(r.rate) : '' },
     { k: 'amount', label: 'Amount', num: true, desc: true, cell: r => r.amount ? inr(r.amount) : '' },
-    { k: 'party', label: 'Supplier / Vehicle', sort: r => r.txn === 'STOCK OUT' ? r.vehicleNo : r.supplier, cell: r => r.txn === 'STOCK OUT' ? plate(r.vehicleNo) : esc(r.supplier) },
+    { k: 'party', label: 'Supplier / Vehicle', sort: r => r.txn === 'STOCK OUT' ? r.vehicleNo : r.supplier || r.vehicleNo, cell: r => r.txn === 'STOCK OUT' ? plate(r.vehicleNo) : [esc(r.supplier), plate(r.vehicleNo)].filter(Boolean).join('<br>') },
     { k: 'ref', label: 'Issued To / Invoice', sort: r => r.txn === 'STOCK OUT' ? r.issuedTo : r.invoiceNo, cell: r => esc(r.txn === 'STOCK OUT' ? r.issuedTo : r.invoiceNo) },
     { k: 'rack', label: 'Rack', opt: true, cell: r => esc(r.rack) },
     { k: 'remarks', label: 'Remarks', cls: 'clip', opt: true, cell: r => r.remarks ? `<div>${esc(r.remarks)}</div>` : '' }
@@ -810,7 +810,7 @@
       type: 'inventory', id: m.id, title: 'Delete this part entry?',
       sub: `${out ? 'Stock Out' : 'Stock In'} · ${m.id}`,
       info: [['Part', `<b>${esc(m.partName)}</b>`], ['Quantity', `${out ? '−' : '+'}${qtyFmt(m.qty)} ${esc(m.unit || '')}`],
-        ['Date', esc(fmtDate(m.date))], out ? ['Vehicle No', plate(m.vehicleNo)] : ['Supplier', esc(m.supplier)],
+        ['Date', esc(fmtDate(m.date))], ['Supplier', out ? '' : esc(m.supplier)], ['Vehicle No', plate(m.vehicleNo)],
         ['Amount', m.amount ? inr(m.amount) : ''], ['Remark', esc(m.remarks)]]
     });
   }
